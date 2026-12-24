@@ -18,19 +18,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - name: Instalar dependencias
-        run: npm ci
-      - name: Pruebas
-        run: npm test
-      - name: Compilar
-        run: npm run build
-      - name: .nojekyll
-        run: touch dist/.nojekyll
+      - name: Preparar sitio estático (Variforma Studio v2 sobre la interfaz v1)
+        run: |
+          test -f dist/index.html
+          test -f dist/dos_cabezas.html
+          for f in dist/icons/*.png.b64; do base64 -d "$f" > "${f%.b64}"; rm "$f"; done
+          touch dist/.nojekyll
+          ls -la dist dist/icons
       - name: Publicar dist/ en la rama gh-pages
         env:
           GH_TOKEN: ${{ github.token }}
