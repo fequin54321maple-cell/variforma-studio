@@ -15,6 +15,8 @@ import { loadPrefs, savePrefs, type UiPrefs } from "./store/prefs";
 import { PlotCanvas } from "./ui/PlotCanvas";
 import { MachineModal } from "./ui/MachineModal";
 import { PlanoPanel, type PlanoMode } from "./ui/PlanoPanel";
+import { Align3Wizard } from "./ui/Align3Wizard";
+import { EMPTY_ALIGN3, type Align3Saved } from "./nc/align3";
 import { GeneratorPanel } from "./ui/GeneratorPanel";
 import { defaultGenParams, deriveLip, generateNC, type GenParams, type GenSummary } from "./nc/generate";
 import { DEMO_PROFILE, cloneProfile, type ProfilePt } from "./nc/profile";
@@ -73,6 +75,8 @@ export default function App() {
   const [wizardOpen, setWizardOpen] = useState(false);
   const [wizardStep, setWizardStep] = useState<1 | 2 | 3>(1);
   const [cadLight, setCadLight] = useState(planoInit.current.cadLight);
+  const [align3Open, setAlign3Open] = useState(false);
+  const [align3, setAlign3] = useState<Align3Saved>(planoInit.current.align3 || { ...EMPTY_ALIGN3 });
   const [dxfEnts, setDxfEnts] = useState<DxfEntity[]>([]);
   const [dxfText, setDxfText] = useState<string | null>(planoInit.current.dxfText);
   const [dxfMap, setDxfMap] = useState<DxfMap>(planoInit.current.dxfMap || { ...DEFAULT_DXF_MAP });
@@ -274,12 +278,13 @@ export default function App() {
       dxfText,
       dxfMap,
       cadLight,
+      align3,
     });
     if (!result.ok) setPlanoStatus("No se pudo guardar la calibración en este navegador.");
     else if (planoDataUrl && !result.imageSaved) {
       setPlanoStatus("Calibración guardada. El plano es demasiado grande para localStorage y solo dura esta sesión.");
     }
-  }, [calib, f2Live, planoDataUrl, planoName, dxfText, dxfMap, cadLight]);
+  }, [calib, f2Live, planoDataUrl, planoName, dxfText, dxfMap, cadLight, align3]);
 
   useEffect(() => {
     if (!playing) return;
@@ -359,6 +364,50 @@ export default function App() {
     setWizardStep(1);
     setPlanoMode("idle");
     setPlanoStatus("Paso 1. Cargue una imagen o un DXF 2D.");
+  };
+
+  const openAlign3 = () => {
+    setPlanoOpen(true);
+    setWizardOpen(false);
+    setPlanoMode("idle");
+    setPuntoFino(false);
+    setTraceMode(false);
+    setMobilePane("graph");
+    setAlign3Open(true);
+  };
+
+  const loadAlign3Image = async (file: File): Promise<boolean> => {
+    try {
+      const stored = await fileToStoredImage(file);
+      const img = await loadHtmlImage(stored.dataUrl);
+      const box = pathBounds();
+      setPlanoImage(img);
+      setPlanoDataUrl(stored.dataUrl);
+      setPlanoName(file.name);
+      setDxfEnts([]);
+      setDxfText(null);
+      setCalib({ ...calibAlignedToPath(img.width, img.height, box.zMin, box.zMax, box.xMin, box.xMax), locked: false, opacity: 0.85 });
+      setCalibA(null);
+      setCalibB(null);
+      setAlign3({ img: [null, null, null], path: [null, null, null], keepHorizontal: false, applied: false });
+      wizardZTap.current = null;
+      wizardXTap.current = null;
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const applyAlign3 = (next: PlanoCalib, summary: string) => {
+    setCalib({ ...next, imgW: planoImage?.width || next.imgW, imgH: planoImage?.height || next.imgH, opacity: Math.max(0.7, next.opacity || 0.85), locked: true });
+    setCadLight(true);
+    setAlign3Open(false);
+    setWizardOpen(false);
+    setPlanoMode("idle");
+    setPlanoOpen(true);
+    setFitProgramNonce((n) => n + 1);
+    setPlanoStatus(summary + ". Plano alineado sobre la trayectoria en Plano claro (CAD). Puede reabrir «Alinear con 3 puntos» para corregir.");
+    showToast(summary);
   };
 
   const downloadPng = (dataUrl: string) => {
@@ -481,6 +530,7 @@ export default function App() {
       setPlanoMode("calib");
       setFitNonce((n) => n + 1);
       setPlanoStatus("Paso 2. Toque los 2 extremos de una cota conocida.");
+      setAlign3({ img: [null, null, null], path: [null, null, null], keepHorizontal: false, applied: false });
     } catch {
       setPlanoStatus(isDxf ? "No se pudo leer ese DXF." : "No se pudo leer esa imagen.");
     }
@@ -549,8 +599,11 @@ export default function App() {
             >
               Plano y Offsets F2
             </button>
-            <button type="button" className="btn primary" data-testid="btn-wizard-open" onClick={startWizard}>
-              Asistente de plano (3 pasos)
+            <button type="button" className="btn primary" data-testid="btn-align3-open" onClick={openAlign3}>
+              Alinear con 3 puntos (Plano ↔ Trayectoria)
+            </button>
+            <button type="button" className="btn" data-testid="btn-wizard-open" onClick={startWizard}>
+              Asistente por medida (mm)
             </button>
             <button type="button" className={"btn" + (cadLight ? " on" : "")} data-testid="btn-cad-view-top" onClick={() => setCadLight((v) => !v)}>
               {cadLight ? "Vista plano claro" : "Vista plano oscuro"}
@@ -903,6 +956,8 @@ export default function App() {
           />
           <PlanoPanel
             open={planoOpen}
+            onAlign3={openAlign3}
+            align3Applied={align3.applied}
             onToggle={() => setPlanoOpen((v) => !v)}
             imageName={planoName}
             hasImage={!!planoImage}
@@ -928,6 +983,7 @@ export default function App() {
               setCalibB(null);
               setPlanoMode("idle");
               setCadLight(false);
+              setAlign3({ img: [null, null, null], path: [null, null, null], keepHorizontal: false, applied: false });
               setPlanoStatus("Plano quitado.");
             }}
             onCalib={(patch) => {
@@ -1259,6 +1315,26 @@ export default function App() {
       </main>
 
       {toast && <div className="toast">{toast}</div>}
+      <Align3Wizard
+        open={align3Open}
+        image={planoImage}
+        imageName={planoName}
+        mode={mode}
+        sim1={sim1}
+        sim2={sim2}
+        align={align}
+        f2={f2Live}
+        calib={calib}
+        saved={align3}
+        onSaved={(sv) => setAlign3((prev) => (JSON.stringify(prev) === JSON.stringify(sv) ? prev : sv))}
+        onLoadFile={loadAlign3Image}
+        onApply={applyAlign3}
+        onClose={() => setAlign3Open(false)}
+        onLegacyWizard={() => {
+          setAlign3Open(false);
+          startWizard();
+        }}
+      />
       <MachineModal
         open={machineOpen}
         onClose={() => setMachineOpen(false)}

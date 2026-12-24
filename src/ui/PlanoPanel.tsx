@@ -28,6 +28,8 @@ interface Props {
   onDistMm: (v: string) => void;
   onApplySpan: () => void;
   onWizard: () => void;
+  onAlign3: () => void;
+  align3Applied: boolean;
   onCadLight: (on: boolean) => void;
   onDxfMap: (patch: Partial<DxfMap>) => void;
   onAutoDetect: () => void;
@@ -49,9 +51,15 @@ export function PlanoPanel(props: Props) {
       {props.open && (
         <div className="plano-panel" data-testid="plano-panel" data-plano-loaded={hasDrawing ? "1" : "0"} data-px-per-mm={String(props.calib.pxPerMm)} data-plano-locked={props.calib.locked ? "1" : "0"}>
           <p className="muted">Todo queda en este navegador. El plano no se sube a ningún servidor.</p>
+          <div className="row wrap align3-cta">
+            <button type="button" className="btn primary tall" data-testid="btn-plano-align3" onClick={props.onAlign3}>
+              {props.align3Applied ? "Reajustar 3 puntos (Plano ↔ Trayectoria)" : "Alinear con 3 puntos (Plano ↔ Trayectoria)"}
+            </button>
+            <span className="muted">Recomendado: marque 3 puntos en el plano y los mismos 3 en la trayectoria. Sin medidas en mm.</span>
+          </div>
           <div className="row wrap">
-            <button type="button" className="btn primary" data-testid="btn-plano-wizard" onClick={props.onWizard}>
-              Asistente de plano (3 pasos)
+            <button type="button" className="btn" data-testid="btn-plano-wizard" onClick={props.onWizard}>
+              Asistente por medida (mm) / DXF
             </button>
             <button type="button" className="btn" data-testid="btn-plano-load" onClick={() => fileRef.current?.click()}>
               Cargar plano local
@@ -219,7 +227,7 @@ export function PlanoPanel(props: Props) {
             </label>
             <label>
               Rotación
-              <input data-testid="plano-rot" type="range" min={-15} max={15} step={0.1} value={props.calib.rotDeg} onChange={(e) => props.onCalib({ rotDeg: Number(e.target.value) })} />
+              <input data-testid="plano-rot" type="range" min={-180} max={180} step={0.1} value={Math.max(-180, Math.min(180, props.calib.rotDeg))} onChange={(e) => props.onCalib({ rotDeg: Number(e.target.value) })} />
               <span>{props.calib.rotDeg.toFixed(1)}°</span>
             </label>
           </div>

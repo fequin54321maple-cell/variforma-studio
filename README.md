@@ -29,6 +29,8 @@ El plano de mandril o rin se carga solo en el navegador. No se sube a ningún se
 
 El asistente de 3 pasos guía la carga de una imagen o de un DXF 2D, la escala con lupa y la base `Z=0` con el centro `X=0`. La vista **Plano claro (CAD)** dibuja la lámina en blanco, con regla de Z cada 20 mm, línea morada de base y pasadas a color. **Guardar imagen PNG** descarga esa lámina.
 
+**Alinear con 3 puntos (Plano ↔ Trayectoria)** es la opción recomendada: se marcan 3 esquinas o referencias en la imagen del plano (pines 1 rojo, 2 verde, 3 azul, con lupa táctil) y los mismos 3 puntos sobre la trayectoria simulada (con imán a esquinas y mini-referencia del plano). La app calcula escala, giro, volteo y posición (similitud 2D, Umeyama) y muestra el error RMS en mm y el giro detectado. La opción «Mantener plano horizontal (0°)» evita el giro. Los puntos quedan guardados en localStorage para reajustar sin empezar de cero.
+
 El `dist/` compilado usa rutas relativas (`base: "./"`) para Grok Build y para subrutas de GitHub Pages.
 
 ## Generador NC desde plano

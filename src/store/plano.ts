@@ -1,6 +1,7 @@
 import { DEFAULT_DXF_MAP, type DxfMap } from "../nc/dxf";
 import { DEFAULT_F2, type F2Settings, type ToolOffset } from "../nc/f2";
 import { DEFAULT_CALIB, type PlanoCalib } from "../nc/plano";
+import { EMPTY_ALIGN3, type Align3Saved } from "../nc/align3";
 
 const KEY = "variforma-studio-v2-plano";
 
@@ -12,6 +13,7 @@ export interface PlanoStore {
   dxfText: string | null;
   dxfMap: DxfMap;
   cadLight: boolean;
+  align3: Align3Saved;
 }
 
 export const DEFAULT_PLANO_STORE: PlanoStore = {
@@ -22,7 +24,34 @@ export const DEFAULT_PLANO_STORE: PlanoStore = {
   dxfText: null,
   dxfMap: { ...DEFAULT_DXF_MAP },
   cadLight: false,
+  align3: cloneAlign3(EMPTY_ALIGN3),
 };
+
+function cloneAlign3(a: Align3Saved): Align3Saved {
+  return { img: [...a.img], path: [...a.path], keepHorizontal: a.keepHorizontal, applied: a.applied };
+}
+
+function cleanAlign3(raw: unknown): Align3Saved {
+  const out = cloneAlign3(EMPTY_ALIGN3);
+  if (!raw || typeof raw !== "object") return out;
+  const r = raw as Partial<Align3Saved>;
+  const num = (v: unknown) => typeof v === "number" && Number.isFinite(v);
+  if (Array.isArray(r.img)) {
+    for (let i = 0; i < 3; i++) {
+      const p = r.img[i] as { x?: unknown; y?: unknown } | null | undefined;
+      out.img[i] = p && num(p.x) && num(p.y) ? { x: p.x as number, y: p.y as number } : null;
+    }
+  }
+  if (Array.isArray(r.path)) {
+    for (let i = 0; i < 3; i++) {
+      const p = r.path[i] as { z?: unknown; x?: unknown; head?: unknown } | null | undefined;
+      out.path[i] = p && num(p.z) && num(p.x) ? { z: p.z as number, x: p.x as number, head: p.head === 1 ? 1 : 0 } : null;
+    }
+  }
+  out.keepHorizontal = !!r.keepHorizontal;
+  out.applied = !!r.applied;
+  return out;
+}
 
 function cleanTools(rows: unknown): ToolOffset[] {
   if (!Array.isArray(rows)) return [];
@@ -57,6 +86,7 @@ export function loadPlanoStore(): PlanoStore {
       dxfText: typeof data.dxfText === "string" ? data.dxfText : null,
       dxfMap: { ...DEFAULT_DXF_MAP, ...(data.dxfMap || {}) },
       cadLight: !!data.cadLight,
+      align3: cleanAlign3(data.align3),
     };
   } catch {
     return { ...DEFAULT_PLANO_STORE, calib: { ...DEFAULT_CALIB }, f2: { ...DEFAULT_F2, tools: [] } };
@@ -72,6 +102,7 @@ export function savePlanoStore(store: PlanoStore): { ok: boolean; imageSaved: bo
     dxfText: store.dxfText,
     dxfMap: store.dxfMap,
     cadLight: store.cadLight,
+    align3: store.align3,
   };
   try {
     localStorage.setItem(KEY, JSON.stringify(payload));
