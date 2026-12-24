@@ -1527,6 +1527,10 @@ Storage.prototype.removeItem=function(k){return r.call(this,this===window.localS
 
 
 
+
+
+
+
 /* ---------- Variforma Studio v2: DXF 1:1, Plano claro (CAD), PNG, Generador NC ---------- */
 .v2-badge { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 800;
   letter-spacing: .3px; background: #7c3aed; color: #fff; vertical-align: middle; line-height: 1.5; }
@@ -1557,6 +1561,62 @@ html.layout-mobile .gen-panel { left: 6px !important; right: 6px; width: auto; b
 canvas#view.v2-trace { cursor: crosshair !important; }
 #stage.v2-tracing > *:not(#view):not(.v2-bar) { pointer-events: none !important; }
 #stage.v2-tracing .v2-bar { pointer-events: auto !important; }
+/*PLANO-F2-CSS-END*/
+/* AVB16: barra v2 dentro de .tools en escritorio (sin encimarse), leyenda de pasadas */
+html .tools > .v2-bar.v2-in-tools { position: static; display: contents; }
+html .tools { z-index: 6; }
+.v2-passlegend { position: absolute; left: 8px; top: 120px; z-index: 4; pointer-events: none; display: flex; flex-direction: column; gap: 1px;
+  padding: 4px 7px; border-radius: 6px; background: var(--hud-bg, rgba(20,25,34,.88)); border: 1px solid var(--line); font-size: 11px; color: var(--text); line-height: 1.35; max-width: 46%; }
+.v2-passlegend[hidden] { display: none; }
+.v2-passlegend b { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.v2-passlegend .v2-pl-row { display: flex; align-items: center; gap: 5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.v2-passlegend .v2-pl-row i { display: inline-block; width: 16px; height: 3px; border-radius: 2px; flex: none; }
+html.v2-cad .v2-passlegend { background: rgba(255,255,255,.92); border-color: #cbd5e1; color: #111827; }
+html.v2-cad .v2-passlegend b { color: #4b5563; }
+html.layout-mobile .v2-passlegend { font-size: 10px; padding: 3px 5px; }
+html.layout-mobile .tools > .v2-bar.v2-in-tools > .tbtn { flex: none; }
+/*PLANO-F2-CSS-END*/
+/* AVB16: barra v2 dentro de .tools en escritorio (sin encimarse), leyenda de pasadas */
+html .tools > .v2-bar.v2-in-tools { position: static; display: contents; }
+html .tools { z-index: 6; }
+.v2-passlegend { position: absolute; left: 8px; top: 120px; z-index: 4; pointer-events: none; display: flex; flex-direction: column; gap: 1px;
+  padding: 4px 7px; border-radius: 6px; background: var(--hud-bg, rgba(20,25,34,.88)); border: 1px solid var(--line); font-size: 11px; color: var(--text); line-height: 1.35; max-width: 46%; }
+.v2-passlegend[hidden] { display: none; }
+.v2-passlegend b { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.v2-passlegend .v2-pl-row { display: flex; align-items: center; gap: 5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.v2-passlegend .v2-pl-row i { display: inline-block; width: 16px; height: 3px; border-radius: 2px; flex: none; }
+html.v2-cad .v2-passlegend { background: rgba(255,255,255,.92); border-color: #cbd5e1; color: #111827; }
+html.v2-cad .v2-passlegend b { color: #4b5563; }
+html.layout-mobile .v2-passlegend { font-size: 10px; padding: 3px 5px; }
+html.layout-mobile .tools > .v2-bar.v2-in-tools > .tbtn { flex: none; }
+/*PLANO-F2-CSS-END*/
+/* AVB16: barra v2 dentro de .tools en escritorio (sin encimarse), leyenda de pasadas */
+html .tools > .v2-bar.v2-in-tools { position: static; display: contents; }
+html .tools { z-index: 6; }
+.v2-passlegend { position: absolute; left: 8px; top: 120px; z-index: 4; pointer-events: none; display: flex; flex-direction: column; gap: 1px;
+  padding: 4px 7px; border-radius: 6px; background: var(--hud-bg, rgba(20,25,34,.88)); border: 1px solid var(--line); font-size: 11px; color: var(--text); line-height: 1.35; max-width: 46%; }
+.v2-passlegend[hidden] { display: none; }
+.v2-passlegend b { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.v2-passlegend .v2-pl-row { display: flex; align-items: center; gap: 5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.v2-passlegend .v2-pl-row i { display: inline-block; width: 16px; height: 3px; border-radius: 2px; flex: none; }
+html.v2-cad .v2-passlegend { background: rgba(255,255,255,.92); border-color: #cbd5e1; color: #111827; }
+html.v2-cad .v2-passlegend b { color: #4b5563; }
+html.layout-mobile .v2-passlegend { font-size: 10px; padding: 3px 5px; }
+html.layout-mobile .tools > .v2-bar.v2-in-tools > .tbtn { flex: none; }
+/*PLANO-F2-CSS-END*/
+/* AVB16: barra v2 dentro de .tools en escritorio (sin encimarse), leyenda de pasadas */
+html .tools > .v2-bar.v2-in-tools { position: static; display: contents; }
+html .tools { z-index: 6; }
+.v2-passlegend { position: absolute; left: 8px; top: 120px; z-index: 4; pointer-events: none; display: flex; flex-direction: column; gap: 1px;
+  padding: 4px 7px; border-radius: 6px; background: var(--hud-bg, rgba(20,25,34,.88)); border: 1px solid var(--line); font-size: 11px; color: var(--text); line-height: 1.35; max-width: 46%; }
+.v2-passlegend[hidden] { display: none; }
+.v2-passlegend b { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.v2-passlegend .v2-pl-row { display: flex; align-items: center; gap: 5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.v2-passlegend .v2-pl-row i { display: inline-block; width: 16px; height: 3px; border-radius: 2px; flex: none; }
+html.v2-cad .v2-passlegend { background: rgba(255,255,255,.92); border-color: #cbd5e1; color: #111827; }
+html.v2-cad .v2-passlegend b { color: #4b5563; }
+html.layout-mobile .v2-passlegend { font-size: 10px; padding: 3px 5px; }
+html.layout-mobile .tools > .v2-bar.v2-in-tools > .tbtn { flex: none; }
 /*PLANO-F2-CSS-END*/
 /* AVB16: barra v2 dentro de .tools en escritorio (sin encimarse), leyenda de pasadas */
 html .tools > .v2-bar.v2-in-tools { position: static; display: contents; }
@@ -8210,7 +8270,7 @@ window.__vf = {
     cv.classList.toggle("plano-pick", !!m);
     var stg = document.getElementById("stage"); if (stg) stg.classList.toggle("plano-picking", !!m);
     chip.hidden = !m;
-    chip.textContent = m === "cal2" ? "📏 Toque el 1.º punto de la cota conocida (arrastrar mueve la vista)" : (m === "origin" ? "✛ Toque el origen Z=0 / X=0 del plano" : "");
+    chip.textContent = m === "cal2" ? "📏 Doble clic (PC) o doble toque (iPhone) en el 1.º punto de la cota conocida · arrastre para mover la vista" : (m === "origin" ? "✛ Doble clic (PC) o doble toque (iPhone) en el origen Z=0 / X=0 del plano · arrastre para mover la vista" : "");
     $("planoCal2").classList.toggle("on", m === "cal2"); $("planoCal2").setAttribute("aria-pressed", String(m === "cal2"));
     $("planoOrigin").classList.toggle("on", m === "origin"); $("planoOrigin").setAttribute("aria-pressed", String(m === "origin"));
     draw();
@@ -8308,7 +8368,7 @@ window.__vf = {
     syncUI(); draw();
   }
   function applyCalibration() {
-    if (calPts.length < 2) { setStatus("Primero toque los 2 puntos de la cota con «Calibrar 2 puntos».", "warn"); return; }
+    if (calPts.length < 2) { setStatus("Primero marque los 2 puntos de la cota con «Calibrar 2 puntos» (doble clic / doble toque).", "warn"); return; }
     var mm = num($("planoCalMm").value, 0);
     if (!(mm > 0)) { setStatus("Escriba la medida real en mm.", "warn"); return; }
     var d = Math.hypot(calPts[1][0] - calPts[0][0], calPts[1][1] - calPts[0][1]);
@@ -8326,7 +8386,7 @@ window.__vf = {
     $("planoFile").addEventListener("change", function (ev) { loadImageFile(ev.target.files && ev.target.files[0]); });
     $("planoClear").addEventListener("click", clearImage);
     $("planoAlign3").addEventListener("click", p3Open);
-    $("planoCal2").addEventListener("click", function () { if (!img) return; setMode(mode === "cal2" ? null : "cal2"); if (mode === "cal2") setStatus("Toque los 2 puntos de la cota conocida.", "warn"); });
+    $("planoCal2").addEventListener("click", function () { if (!img) return; setMode(mode === "cal2" ? null : "cal2"); if (mode === "cal2") setStatus("Marque los 2 puntos de la cota conocida con doble clic (PC) o doble toque (iPhone). Arrastre para mover la vista.", "warn"); });
     $("planoOrigin").addEventListener("click", function () { if (!img) return; setMode(mode === "origin" ? null : "origin"); });
     $("planoCalApply").addEventListener("click", applyCalibration);
     $("planoCalMm").addEventListener("keydown", function (ev) { if (ev.key === "Enter") applyCalibration(); });
@@ -8367,34 +8427,91 @@ window.__vf = {
     var ed = $("ed"); if (ed) ed.addEventListener("input", function () { setTimeout(function () { syncToolsIfChanged(); }, 400); });
   }
 
-  /* ----- toques de calibración sobre el canvas (captura, sin tocar Punto Fino fuera de estos modos) ----- */
+  /* ----- calibración / origen sobre el canvas (captura, sin tocar Punto Fino fuera de estos modos) -----
+     DBLMARK-JS: un clic / toque simple o un arrastre NUNCA marca; solo doble clic (ratón, ≤ 12 px entre clics)
+     o doble toque limpio (táctil: < 350 ms, < 28 px entre toques, cada toque con movimiento < 10 px, 1 dedo). */
+  var DBL_HINT = "doble clic (PC) o doble toque (iPhone)";
+  function mkDoubleMark(opt) {
+    // opt: active(), mark(x, y, ev), touchTap(ev) opcional (se llama en cada toque simple táctil limpio)
+    var downs = {}, nDown = 0, multi = false, lastMouse = null, lastTouch = null, placedAt = 0, lastType = "mouse";
+    function pd(ev) {
+      if (!opt.active()) { downs = {}; nDown = 0; multi = false; return; }
+      lastType = ev.pointerType || "mouse";
+      if (nDown === 0) multi = false;
+      nDown++;
+      if (nDown >= 2) { multi = true; lastTouch = null; lastMouse = null; }
+      downs[ev.pointerId] = { x: ev.clientX, y: ev.clientY, t: performance.now(), type: lastType, moved: 0 };
+    }
+    function pm(ev) {
+      var d = downs[ev.pointerId]; if (!d) return;
+      d.moved = Math.max(d.moved, Math.hypot(ev.clientX - d.x, ev.clientY - d.y));
+    }
+    function pc(ev) { if (downs[ev.pointerId]) { delete downs[ev.pointerId]; nDown = Math.max(0, nDown - 1); } lastTouch = null; }
+    // Devuelve true si este pointerup fue un toque/clic limpio dentro del modo (hay que consumirlo).
+    function pu(ev, xy) {
+      var d = downs[ev.pointerId];
+      if (d) { delete downs[ev.pointerId]; nDown = Math.max(0, nDown - 1); }
+      if (!opt.active() || !d) { if (nDown === 0) multi = false; return false; }
+      var wasMulti = multi;
+      if (nDown === 0) multi = false;
+      if (ev.type === "pointercancel" || wasMulti) { lastTouch = null; return false; }
+      var touch = d.type === "touch";
+      var lim = touch ? 10 : 6;
+      var moved = Math.max(d.moved, Math.hypot(ev.clientX - d.x, ev.clientY - d.y));
+      if (moved >= lim) { if (touch) lastTouch = null; return false; } // fue arrastre: paneo normal
+      var now = performance.now();
+      if (touch) {
+        if (lastTouch && now - lastTouch.t < 350 && Math.hypot(ev.clientX - lastTouch.x, ev.clientY - lastTouch.y) < 28) {
+          lastTouch = null; placedAt = now;
+          opt.mark(xy[0], xy[1], ev);
+        } else {
+          lastTouch = { t: now, x: ev.clientX, y: ev.clientY };
+          if (opt.touchTap) opt.touchTap(ev);
+        }
+      } else {
+        lastMouse = { t: now, x: ev.clientX, y: ev.clientY, px: d.x, py: d.y };
+      }
+      return true;
+    }
+    function dbl(ev, xy) {
+      if (!opt.active()) return false;
+      if (lastType === "touch" || (ev.pointerType && ev.pointerType === "touch")) return true; // el doble toque ya se trató en pointerup
+      var now = performance.now();
+      if (now - placedAt < 120) return true;
+      // desplazamiento entre los dos clics
+      if (lastMouse && Math.hypot(ev.clientX - lastMouse.px, ev.clientY - lastMouse.py) > 12) return true;
+      placedAt = now; lastMouse = null;
+      opt.mark(xy[0], xy[1], ev);
+      return true;
+    }
+    function reset() { lastTouch = null; lastMouse = null; }
+    return { pd: pd, pm: pm, pu: pu, pc: pc, dbl: dbl, reset: reset };
+  }
+
   var down = null;
+  var pickDM = mkDoubleMark({
+    active: function () { return !!mode; },
+    mark: function (x, y) { placePick(x, y); }
+  });
   cv.addEventListener("pointerdown", function (ev) {
+    pickDM.pd(ev);
     if (!mode) return;
     var xy = canvasXY(ev);
     down = { id: ev.pointerId, x: xy[0], y: xy[1], multi: false };
   }, true);
   cv.addEventListener("pointermove", function (ev) {
+    pickDM.pm(ev);
     if (down && pointers.size >= 2) down.multi = true;
   }, true);
   function consume(ev) { ev.stopImmediatePropagation(); ev.preventDefault(); }
-  cv.addEventListener("pointerup", function (ev) {
-    if (!mode || !down || down.id !== ev.pointerId) { down = null; return; }
-    var d = down; down = null;
-    var xy = canvasXY(ev);
-    if (d.multi || pointers.size >= 2) return;
-    if (Math.hypot(xy[0] - d.x, xy[1] - d.y) > 8) return; // fue arrastre: deja pasar el paneo normal
+  function placePick(sx, sy) {
+    if (!mode) return;
     if (!img || S.locked) { endPick(); return; }
-    consume(ev);
-    // El pointerup no llega al manejador normal (que limpia el arrastre): limpiarlo aquí para que
-    // mover el ratón después no desplace la vista.
-    pointers.delete(ev.pointerId);
-    drag = null; cv.classList.remove("dragging");
     if (tapTimer) { clearTimeout(tapTimer); tapTimer = 0; }
-    var uv = screenToImg(xy[0], xy[1]);
+    var uv = screenToImg(sx, sy);
     if (mode === "cal2") {
       calPts.push(uv);
-      if (calPts.length === 1) { chip.textContent = "📏 Toque el 2.º punto de la cota conocida"; setStatus("Punto C1 marcado. Toque C2.", "warn"); }
+      if (calPts.length === 1) { chip.textContent = "📏 Doble clic (PC) o doble toque (iPhone) en el 2.º punto de la cota conocida · arrastre para mover"; setStatus("Punto C1 marcado. Marque C2 con doble clic / doble toque.", "warn"); }
       else {
         endPick();
         var px = Math.hypot(calPts[1][0] - calPts[0][0], calPts[1][1] - calPts[0][1]);
@@ -8402,14 +8519,34 @@ window.__vf = {
         try { $("planoCalMm").focus(); } catch (e) {}
       }
     } else if (mode === "origin") {
-      // El punto tocado pasa a ser Z = Z0, X = X0 (0 por defecto).
+      // El punto marcado pasa a ser Z = Z0, X = X0 (0 por defecto).
       S.ox = uv[0]; S.oy = uv[1];
       endPick(); save(); syncUI();
       setStatus("Origen marcado: ese punto del plano es Z " + f2(S.z0, 2) + " / X " + f2(S.x0, 2) + ".", "ok");
     }
     draw();
+  }
+  cv.addEventListener("pointerup", function (ev) {
+    var wasMode = !!mode;
+    var xy = canvasXY(ev);
+    var clean = pickDM.pu(ev, xy);
+    if (!wasMode) { down = null; return; }
+    down = null;
+    if (!clean) return; // arrastre / pellizco: deja pasar el paneo y zoom normales
+    consume(ev);
+    // El pointerup no llega al manejador normal (que limpia el arrastre): limpiarlo aquí para que
+    // mover el ratón después no desplace la vista.
+    pointers.delete(ev.pointerId);
+    drag = null; cv.classList.remove("dragging");
+    if (tapTimer) { clearTimeout(tapTimer); tapTimer = 0; }
+    lastTap = null;
   }, true);
-  cv.addEventListener("pointercancel", function () { down = null; }, true);
+  cv.addEventListener("pointercancel", function (ev) { pickDM.pc(ev); down = null; }, true);
+  cv.addEventListener("dblclick", function (ev) {
+    if (!mode) return;
+    consume(ev);
+    pickDM.dbl(ev, canvasXY(ev));
+  }, true);
   function endPick() {
     var mob = false; try { mob = isMobileLayout(); } catch (e) {}
     setMode(null);
@@ -8489,7 +8626,7 @@ window.__vf = {
   function p3Build() {
     if (P3) return;
     var m = h('<div class="p3-modal" id="p3Modal" hidden role="dialog" aria-modal="true" aria-label="Alinear con 3 puntos">' +
-      '<div class="p3-top"><div class="p3-title"><span id="p3StepTitle">Paso 1 de 2 — Marca 3 puntos en el plano</span><small id="p3StepSub">Toque para poner el pin; arrastre un pin para ajustarlo. Pellizque para zoom.</small></div>' +
+      '<div class="p3-top"><div class="p3-title"><span id="p3StepTitle">Paso 1 de 2 — Marca 3 puntos en el plano</span><small id="p3StepSub">Doble clic (PC) o doble toque (iPhone) para poner el pin; arrastre para mover la vista; arrastre un pin para ajustarlo. Pellizque o rueda para zoom.</small></div>' +
       '<button type="button" class="btn" id="p3Close" aria-label="Cerrar asistente">✕</button></div>' +
       '<div class="p3-stage" id="p3Stage"><canvas id="p3Canvas"></canvas>' +
       '<div class="p3-hint"><span id="p3Hint"></span></div>' +
@@ -8687,9 +8824,9 @@ window.__vf = {
   function p3Sync() {
     var st = P3.step, n = P3.pts[st - 1].length;
     document.getElementById("p3StepTitle").textContent = st === 1 ? "Paso 1 de 2 — Marca 3 puntos en el plano" : "Paso 2 de 2 — Marca los mismos 3 puntos en la trayectoria";
-    document.getElementById("p3StepSub").textContent = st === 1 ? "Toque para poner el pin; arrastre un pin para ajustarlo. Pellizque para zoom." : "Use la mini-referencia del plano. Pellizque para zoom; arrastre para mover.";
+    document.getElementById("p3StepSub").textContent = st === 1 ? "Doble clic (PC) o doble toque (iPhone) para poner el pin; arrastre para mover la vista; arrastre un pin para ajustarlo. Pellizque o rueda para zoom." : "Doble clic (PC) o doble toque (iPhone) sobre el mismo punto de la trayectoria; arrastre para mover la vista. Use la mini-referencia del plano. Pellizque o rueda para zoom.";
     var hint = document.getElementById("p3Hint");
-    hint.textContent = n < 3 ? ((st === 1 ? "Plano: " : "Trayectoria: ") + "toque el punto " + (n + 1) + " (" + ["rojo", "verde", "azul"][n] + ")") : (st === 1 ? "3 puntos marcados. Pulse «Siguiente»." : "Revise el error y pulse «Aplicar alineación».");
+    hint.textContent = n < 3 ? ((st === 1 ? "Plano: " : "Trayectoria: ") + "doble clic / doble toque en el punto " + (n + 1) + " (" + ["rojo", "verde", "azul"][n] + ")") : (st === 1 ? "3 puntos marcados. Pulse «Siguiente»." : "Revise el error y pulse «Aplicar alineación».");
     document.getElementById("p3Next").hidden = st !== 1;
     document.getElementById("p3Next").disabled = P3.pts[0].length < 3;
     document.getElementById("p3Back").hidden = st !== 2;
@@ -8822,18 +8959,29 @@ window.__vf = {
         if (P3.step === 2) pins[gst.pin] = p3SnapWorld(pins[gst.pin]);
         P3.gesture = null; p3Sync(); return;
       }
-      if (gst && !gst.moved && gst.type === "maybe") {
-        var pins2 = P3.pts[P3.step - 1];
-        if (pins2.length < 3) {
-          var p = p3ScreenToPoint(xy[0], xy[1], true);
-          pins2.push(P3.step === 1 ? p3ClampImg(p) : p);
-        }
-      }
+      // DBLMARK: el toque/clic simple ya no pone pin (solo doble clic / doble toque).
       P3.gesture = null;
       p3Sync();
     }
     cv.addEventListener("pointerup", up);
     cv.addEventListener("pointercancel", up);
+    // DBLMARK: pines solo con doble clic (ratón) o doble toque limpio (táctil).
+    function p3AddPin(x, y) {
+      var pins = P3.pts[P3.step - 1];
+      if (pins.length >= 3) return;
+      var p = p3ScreenToPoint(x, y, true);
+      pins.push(P3.step === 1 ? p3ClampImg(p) : p);
+      p3Sync();
+    }
+    var p3DM = mkDoubleMark({
+      active: function () { return !!(P3 && P3.modal && !P3.modal.hidden); },
+      mark: function (x, y) { p3AddPin(x, y); }
+    });
+    cv.addEventListener("pointerdown", function (ev) { p3DM.pd(ev); }, true);
+    cv.addEventListener("pointermove", function (ev) { p3DM.pm(ev); }, true);
+    cv.addEventListener("pointerup", function (ev) { p3DM.pu(ev, p3XY(ev)); }, true);
+    cv.addEventListener("pointercancel", function (ev) { p3DM.pc(ev); }, true);
+    cv.addEventListener("dblclick", function (ev) { ev.preventDefault(); ev.stopPropagation(); p3DM.dbl(ev, p3XY(ev)); });
   }
   /*P3-ALIGN-JS-END*/
 
@@ -11655,6 +11803,10 @@ return { generateNC: __req('generate').generateNC, defaultGenParams: __req('gene
 
 
 
+
+
+
+
 /* ---------- Variforma Studio v2: DXF 1:1 · Plano claro (CAD) · PNG · Generador NC ----------
    Todo local en este navegador. Se monta encima de la interfaz del simulador sin cambiar su disposición. */
 (function () {
@@ -12469,7 +12621,7 @@ return { generateNC: __req('generate').generateNC, defaultGenParams: __req('gene
     });
     tb.innerHTML = s;
     var hint = document.getElementById("genTraceHint");
-    if (hint) hint.textContent = G.profile.length ? (G.profile.length + " puntos. El generador los ordena de Z mayor a Z menor.") : "Sin perfil: trace puntos sobre el plano/DXF o cargue el perfil demo.";
+    if (hint) hint.textContent = G.profile.length ? (G.profile.length + " puntos. El generador los ordena de Z mayor a Z menor.") : "Sin perfil: trace puntos sobre el plano/DXF (doble clic en PC / doble toque en iPhone) o cargue el perfil demo.";
   }
   function fitProfile() {
     if (G.profile.length < 2) return;
@@ -12482,19 +12634,20 @@ return { generateNC: __req('generate').generateNC, defaultGenParams: __req('gene
   function setTracing(on) {
     tracing = !!on;
     cv.classList.toggle("v2-trace", tracing); stage.classList.toggle("v2-tracing", tracing);
-    var b = document.getElementById("genTrace"); if (b) { b.classList.toggle("on", tracing); b.setAttribute("aria-pressed", tracing ? "true" : "false"); b.textContent = tracing ? "✏️ Trazando… (toque para terminar)" : "✏️ Trazar puntos en la gráfica"; }
+    var b = document.getElementById("genTrace"); if (b) { b.classList.toggle("on", tracing); b.setAttribute("aria-pressed", tracing ? "true" : "false"); b.textContent = tracing ? "✏️ Trazando… (pulse para terminar)" : "✏️ Trazar puntos en la gráfica"; }
     if (tracing && genPanel && window.matchMedia && window.matchMedia("(max-width: 900px)").matches) { genCollapsed = true; genPanel.classList.add("collapsed"); }
     var hint = document.getElementById("genTraceHint");
-    if (tracing && hint) hint.textContent = "Toque sobre el plano/DXF para agregar puntos del perfil. Toque un punto P para borrarlo.";
+    if (tracing && hint) hint.textContent = GEN_TRACE_HINT;
     else renderPts();
   }
-  cv.addEventListener("pointerdown", function (ev) {
-    if (!tracing) return;
-    ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation();
-    var rc = cv.getBoundingClientRect(), sx = ev.clientX - rc.left, sy = ev.clientY - rc.top;
-    // ¿tocó un punto existente? -> borrarlo
+  // DBLMARK: trazar solo con doble clic (ratón, ≤ 12 px entre clics) o doble toque limpio
+  // (táctil: < 350 ms, < 28 px, cada toque con movimiento < 10 px, 1 dedo). Clic/toque simple y arrastrar
+  // no agregan ni borran puntos: el arrastre mueve la vista y la rueda / pellizco hacen zoom.
+  var GEN_TRACE_HINT = "Doble clic (PC) o doble toque (iPhone) sobre el plano/DXF para agregar puntos del perfil; arrastre para mover la vista. Doble clic / doble toque sobre un punto P para borrarlo.";
+  function genTraceAct(sx, sy) {
+    // ¿sobre un punto existente? -> borrarlo
     var hit = -1;
-    G.profile.forEach(function (p, i) { var q = w2sRaw(p.z, (DUALV ? (curSign || 1) : 1) * p.x / 2); if (Math.hypot(q[0] - sx, q[1] - sy) < 14) hit = i; });
+    G.profile.forEach(function (p, i) { (DUALV ? [1, -1] : [1]).forEach(function (sg) { var q = w2sRaw(p.z, sg * p.x / 2); if (Math.hypot(q[0] - sx, q[1] - sy) < 14) hit = i; }); });
     if (hit >= 0) G.profile.splice(hit, 1);
     else {
       var wpt = s2w(sx, sy), z = wpt[0], r = wpt[1];
@@ -12506,12 +12659,62 @@ return { generateNC: __req('generate').generateNC, defaultGenParams: __req('gene
       G.profile.push({ z: r3(z), x: r3(2 * r) });
     }
     saveGen(); renderPts();
-    var hint = document.getElementById("genTraceHint"); if (hint) hint.textContent = G.profile.length + " puntos. Toque un punto P para borrarlo.";
+    var hint = document.getElementById("genTraceHint"); if (hint) hint.textContent = G.profile.length + " puntos" + (hit >= 0 ? " (punto borrado)" : "") + ". Doble clic / doble toque sobre un punto P para borrarlo.";
     draw();
-  }, true);
-  ["pointerup", "pointermove", "click"].forEach(function (t) {
-    cv.addEventListener(t, function (ev) { if (!tracing) return; ev.stopPropagation(); ev.stopImmediatePropagation(); if (t !== "pointermove") ev.preventDefault(); }, true);
-  });
+  }
+  (function () {
+    var downs = {}, nDown = 0, multi = false, lastMouse = null, lastTouch = null, placedAt = 0, lastType = "mouse";
+    function rel(ev) { var rc = cv.getBoundingClientRect(); return [ev.clientX - rc.left, ev.clientY - rc.top]; }
+    cv.addEventListener("pointerdown", function (ev) {
+      if (!tracing) { downs = {}; nDown = 0; return; }
+      lastType = ev.pointerType || "mouse";
+      if (nDown === 0) multi = false;
+      nDown++;
+      if (nDown >= 2) { multi = true; lastTouch = null; lastMouse = null; }
+      downs[ev.pointerId] = { x: ev.clientX, y: ev.clientY, type: lastType, moved: 0 };
+      // no se detiene: el canvas principal inicia el paneo / pellizco normal
+    }, true);
+    cv.addEventListener("pointermove", function (ev) {
+      var d = downs[ev.pointerId]; if (!d) return;
+      d.moved = Math.max(d.moved, Math.hypot(ev.clientX - d.x, ev.clientY - d.y));
+    }, true);
+    function up(ev) {
+      var d = downs[ev.pointerId];
+      if (d) { delete downs[ev.pointerId]; nDown = Math.max(0, nDown - 1); }
+      if (!tracing || !d) { if (nDown === 0) multi = false; return; }
+      var wasMulti = multi; if (nDown === 0) multi = false;
+      if (ev.type === "pointercancel" || wasMulti) { lastTouch = null; return; }
+      var touch = d.type === "touch";
+      var moved = Math.max(d.moved, Math.hypot(ev.clientX - d.x, ev.clientY - d.y));
+      if (moved >= (touch ? 10 : 6)) { if (touch) lastTouch = null; return; } // arrastre: paneo normal
+      // toque/clic simple: que no seleccione bloques ni (doble toque) reencuadre
+      ev.stopPropagation(); ev.stopImmediatePropagation();
+      try { pointers.delete(ev.pointerId); } catch (e) {}
+      try { drag = null; } catch (e) {}
+      cv.classList.remove("dragging");
+      try { if (tapTimer) { clearTimeout(tapTimer); tapTimer = 0; } lastTap = null; } catch (e) {}
+      var now = performance.now(), xy = rel(ev);
+      if (touch) {
+        ev.preventDefault();
+        if (lastTouch && now - lastTouch.t < 350 && Math.hypot(ev.clientX - lastTouch.x, ev.clientY - lastTouch.y) < 28) {
+          lastTouch = null; placedAt = now; genTraceAct(xy[0], xy[1]);
+        } else lastTouch = { t: now, x: ev.clientX, y: ev.clientY };
+      } else lastMouse = { t: now, x: ev.clientX, y: ev.clientY, px: d.x, py: d.y };
+    }
+    cv.addEventListener("pointerup", up, true);
+    cv.addEventListener("pointercancel", up, true);
+    cv.addEventListener("click", function (ev) { if (!tracing) return; ev.stopPropagation(); ev.stopImmediatePropagation(); }, true);
+    cv.addEventListener("dblclick", function (ev) {
+      if (!tracing) return;
+      ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation();
+      if (lastType === "touch" || ev.pointerType === "touch") return;
+      var now = performance.now();
+      if (now - placedAt < 120) return;
+      if (lastMouse && Math.hypot(ev.clientX - lastMouse.px, ev.clientY - lastMouse.py) > 12) return;
+      placedAt = now; lastMouse = null;
+      var xy = rel(ev); genTraceAct(xy[0], xy[1]);
+    }, true);
+  })();
 
   function fmtNc(v) { var s = (Math.round(v * 1000) / 1000).toFixed(3).replace(/(\.\d*?)0+$/, "$1"); return /\.$/.test(s) || s.indexOf(".") < 0 ? (s.indexOf(".") < 0 ? s + "." : s) : s; }
   // Offsets F2: el programa se escribe al centro de nariz; X en diámetro, Z axial.
