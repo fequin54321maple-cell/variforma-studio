@@ -1557,6 +1557,10 @@ canvas#view.v2-trace { cursor: crosshair !important; }
 #stage.v2-tracing .v2-bar { pointer-events: auto !important; }
 /*PLANO-F2-CSS-END*/
 </style>
+<style id="vfOpenFixCss">/* iPhone/iOS: el input de archivo cubre su botón (toque directo, sin depender de <label for> ni de input oculto) */
+label.vf-file-lbl{position:relative!important;overflow:hidden!important}
+label.vf-file-lbl>input.vf-file-inp{display:block!important;position:absolute!important;left:0!important;top:0!important;right:0!important;bottom:0!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;opacity:0!important;cursor:pointer!important;font-size:16px!important;z-index:3!important;-webkit-appearance:none;appearance:none}
+</style>
 </head>
 <body>
 <div class="app" id="app">
@@ -1569,7 +1573,7 @@ canvas#view.v2-trace { cursor: crosshair !important; }
       <button class="btn icon-btn" id="btnPrefs" type="button" title="Tamaño, disposición, fondo, colores y grosor de la trayectoria" aria-label="Ajustes de pantalla">⚙</button>
       <span class="dropbar">Arrastre un .NCD aquí o</span>
       <label class="btn primary" id="btnOpen" for="fileIn">📂 <span class="lbl-wide">Abrir archivo</span><span class="lbl-narrow">Abrir</span></label>
-      <input type="file" id="fileIn" accept=".NCD,.ncd,.nc,.txt,text/plain,application/octet-stream" hidden>
+      <input type="file" id="fileIn" hidden>
       <button class="btn" id="btnSave" type="button" title="Descarga con CRLF, F sin decimales y sufijo _edit">💾 <span class="lbl-wide">Guardar .NCD</span><span class="lbl-narrow">Guardar</span></button>
       <button class="btn icon-btn hdr-more-btn" id="btnMore" type="button" title="Más acciones" aria-label="Más acciones" aria-haspopup="true" aria-expanded="false">⋯</button>
       <div class="hdr-more-menu" id="hdrMoreMenu" role="menu" aria-label="Más acciones">
@@ -11907,7 +11911,7 @@ return { generateNC: __req('generate').generateNC, defaultGenParams: __req('gene
     if (!body) return;
     var sec = h('<div class="plano-sec v2-sec" id="v2DxfSec"><h4>DXF 1:1 (milímetros reales)</h4>' +
       '<div class="plano-row"><label class="btn v2-primary" for="v2DxfFile">📂 Cargar .DXF 1:1</label>' +
-      '<input type="file" id="v2DxfFile" accept=".dxf,.DXF,application/dxf,image/vnd.dxf,text/plain" hidden>' +
+      '<input type="file" id="v2DxfFile" hidden>' +
       '<button type="button" class="btn" id="v2DxfClear" disabled>🗑 Quitar DXF</button><span class="plano-note" id="v2DxfName">sin DXF</span></div>' +
       '<div class="plano-row"><label>ΔZ mm <input type="number" id="v2DxfDz" step="0.1" inputmode="decimal"></label>' +
       '<button type="button" class="btn" data-dz="-1">−</button><button type="button" class="btn" data-dz="1">+</button>' +
@@ -12163,6 +12167,24 @@ return { generateNC: __req('generate').generateNC, defaultGenParams: __req('gene
     cv.addEventListener(t, function (ev) { if (!tracing) return; ev.stopPropagation(); ev.stopImmediatePropagation(); if (t !== "pointermove") ev.preventDefault(); }, true);
   });
 
+  function fmtNc(v) { var s = (Math.round(v * 1000) / 1000).toFixed(3).replace(/(\.\d*?)0+$/, "$1"); return /\.$/.test(s) || s.indexOf(".") < 0 ? (s.indexOf(".") < 0 ? s + "." : s) : s; }
+  // Offsets F2: el programa se escribe al centro de nariz; X en diámetro, Z axial.
+  function applyF2ToText(text, p) {
+    var offs = { T0101: { x: +p.offT0101X || 0, z: +p.offT0101Z || 0 }, T0205: { x: +p.offT0205X || 0, z: +p.offT0205Z || 0 } };
+    if (!offs.T0101.x && !offs.T0101.z && !offs.T0205.x && !offs.T0205.z) return text;
+    var tool = "T0101";
+    return text.split("\n").map(function (ln) {
+      var mt = ln.match(/\bT(0[12]0[15])\b/); if (mt) tool = "T" + mt[1];
+      if (/G50/.test(ln) || /G30|G28/.test(ln)) return ln;
+      if (!/\bG0?[0-3]\b/.test(ln.replace(/^\/?N\d+\s*/, ""))) return ln;
+      var o = offs[tool] || { x: 0, z: 0 };
+      return ln.replace(/([XZ])(-?\d*\.?\d*)/g, function (m, L, v) {
+        if (v === "" || v === "." || v === "-") return m;
+        var n = parseFloat(v); if (!isFinite(n)) return m;
+        return L + fmtNc(n + (L === "X" ? o.x : o.z));
+      });
+    }).join("\n");
+  }
   function runGen() {
     var p = params();
     var prof = G.profile.length >= 2 ? G.profile : null;
@@ -12175,7 +12197,7 @@ return { generateNC: __req('generate').generateNC, defaultGenParams: __req('gene
     var res;
     try { res = VFGEN.generateNC(prof, p, f2); } catch (e) { lint.textContent = "Error al generar: " + e.message; lint.className = "plano-status gen-lint bad"; return null; }
     if (res.error) { lint.textContent = res.error; lint.className = "plano-status gen-lint bad"; return null; }
-    var text = res.text;
+    var text = applyF2ToText(res.text, p);
     // verificación con el verificador del propio simulador
     var errs = [], warns = [];
     try {
@@ -12256,5 +12278,28 @@ return { generateNC: __req('generate').generateNC, defaultGenParams: __req('gene
 
 </script>
 <script src="pwa.js"></script>
+<script id="vfOpenFix">/* Abrir .NCD en iPhone: quita accept (iOS deja .NCD en gris) y pone el input encima de su botón */
+(function(){
+  function fix(inp, lab){
+    if(!inp) return;
+    inp.removeAttribute("accept"); inp.removeAttribute("hidden");
+    if(!lab){ var ls=document.querySelectorAll("label[for]"); for(var i=0;i<ls.length;i++){ if(ls[i].htmlFor===inp.id){ lab=ls[i]; break; } } }
+    if(!lab) return;
+    lab.classList.add("vf-file-lbl"); inp.classList.add("vf-file-inp");
+    inp.setAttribute("aria-label", (lab.getAttribute("aria-label") || lab.textContent || "Abrir archivo").trim());
+    inp.setAttribute("tabindex", "-1");
+    if(inp.parentNode!==lab) lab.appendChild(inp);
+  }
+  function run(){
+    fix(document.getElementById("fileIn"), document.getElementById("btnOpen"));
+    fix(document.getElementById("fileInH0"), document.getElementById("btnOpenH0"));
+    fix(document.getElementById("fileInH1"), document.getElementById("btnOpenH1"));
+    fix(document.getElementById("v2DxfFile"), null);
+    fix(document.getElementById("planoFile"), null);
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", run); else run();
+  window.addEventListener("load", run);
+})();
+</script>
 </body>
 </html>

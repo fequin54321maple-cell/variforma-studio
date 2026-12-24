@@ -290,9 +290,25 @@
 
   /* ---------- Enlazar con el simulador ---------- */
   function hookSimulator() {
+    // Marcar aperturas desde el primer instante (antes de que FileReader termine de leer).
+    if (!hookSimulator.__early) {
+      hookSimulator.__early = true;
+      const mark = () => { openedSinceBoot = true; };
+      ["fileIn", "fileInH0", "fileInH1"].forEach((id) => {
+        const el = $(id);
+        if (el) el.addEventListener("change", mark, true);
+      });
+      const appEl = $("app") || document;
+      appEl.addEventListener("drop", mark, true);
+      document.addEventListener("click", (ev) => {
+        const t = ev.target;
+        if (t && t.closest && t.closest("[data-example], [data-recent], .pwa-item")) mark();
+      }, true);
+    }
     if (typeof window.openProgram === "function" && !window.openProgram.__pwaHooked) {
       const orig = window.openProgram;
       const wrapped = function (text, name, preloaded) {
+        openedSinceBoot = true;
         const r = orig.apply(this, arguments);
         remember(name || "programa.NCD", text, preloaded ? "example" : "user").catch(() => {});
         return r;
@@ -418,12 +434,20 @@
     if (isStandalone() && btn) btn.hidden = true;
   }
 
+  // Si el usuario abre un programa mientras se lee la biblioteca (IndexedDB lento en iPhone),
+  // restaurar el último (p. ej. el demo O9000) lo pisaría. Se marca cualquier apertura y no se restaura.
+  let openedSinceBoot = false;
+  function currentEditorEmpty() {
+    const ed = $("ed");
+    return !ed || !String(ed.value || "").trim();
+  }
   async function restoreLast() {
     if (new URLSearchParams(location.search).has("share-target")) return;
     try {
       const lastId = localStorage.getItem(LAST_KEY);
       if (!lastId) return;
       const rec = (await libAll()).find((x) => x.id === lastId);
+      if (openedSinceBoot || !currentEditorEmpty()) return;
       if (rec && rec.text) {
         // no reentrar al hook de remember de forma ruidosa: openProgram lo guardará
         const orig = window.openProgram;
