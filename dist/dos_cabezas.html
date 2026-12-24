@@ -1575,6 +1575,11 @@ html.v2-cad .v2-passlegend { background: rgba(255,255,255,.92); border-color: #c
 html.v2-cad .v2-passlegend b { color: #4b5563; }
 html.layout-mobile .v2-passlegend { font-size: 10px; padding: 3px 5px; }
 html.layout-mobile .tools > .v2-bar.v2-in-tools > .tbtn { flex: none; }
+/* Mandril opcional (calibrar Z) */
+.v2-mand .v2-mand-sub { margin: 6px 0 2px; font-size: 12px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.v2-mand-ind { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #b45309; color: #fff; vertical-align: middle; }
+.v2-mand-ind[hidden] { display: none; }
+.v2-mand .btn:disabled, .v2-mand input:disabled { opacity: .45; }
 /*PLANO-F2-CSS-END*/
 /* AVB16: barra v2 dentro de .tools en escritorio (sin encimarse), leyenda de pasadas */
 html .tools > .v2-bar.v2-in-tools { position: static; display: contents; }
@@ -12325,6 +12330,1086 @@ return { generateNC: __req('generate').generateNC, defaultGenParams: __req('gene
     ["readoutBox", "headStrip", "planoPanel", "genPanel"].forEach(function (id) { var e = document.getElementById(id); if (e) try { new MutationObserver(scheduleLayout).observe(e, { attributes: true, childList: true, subtree: false }); } catch (x) {} });
   }
 
+  /* ---------- Lector STP/STEP (sección meridiana Z–R), de Overlay CAD ---------- */
+var VFSTEP = (function(exports) {
+	Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
+	// ../../variforma-overlay/src/core/geom.ts
+	function dist(a, b) {
+		return Math.hypot(a.z - b.z, a.r - b.r);
+	}
+	function densify(p, step) {
+		if (p.length < 2) return p.slice();
+		const out = [p[0]];
+		for (let i = 1; i < p.length; i++) {
+			const a = p[i - 1], b = p[i];
+			const L = dist(a, b);
+			const n = Math.max(1, Math.ceil(L / step));
+			for (let k = 1; k <= n; k++) out.push({
+				z: a.z + (b.z - a.z) * k / n,
+				r: a.r + (b.r - a.r) * k / n
+			});
+		}
+		return out;
+	}
+	function signedArea(p) {
+		let s = 0;
+		for (let i = 0; i < p.length; i++) {
+			const a = p[i], b = p[(i + 1) % p.length];
+			s += a.z * b.r - b.z * a.r;
+		}
+		return s / 2;
+	}
+	// ../../variforma-overlay/src/core/step.ts
+	function tokenize(s) {
+		const toks = [];
+		const n = s.length;
+		let i = 0;
+		while (i < n) {
+			const c = s[i];
+			if (c === " " || c === "	" || c === "\n" || c === "\r") {
+				i++;
+				continue;
+			}
+			if (c === "(" || c === ")" || c === ",") {
+				toks.push(c);
+				i++;
+				continue;
+			}
+			if (c === "'") {
+				let j = i + 1;
+				let str = "";
+				while (j < n) {
+					if (s[j] === "'") {
+						if (s[j + 1] === "'") {
+							str += "'";
+							j += 2;
+							continue;
+						}
+						break;
+					}
+					str += s[j];
+					j++;
+				}
+				toks.push(str);
+				i = j + 1;
+				continue;
+			}
+			let j = i;
+			while (j < n && !" 	\n\r(),'".includes(s[j])) j++;
+			const w = s.slice(i, j);
+			i = j;
+			if (w[0] === "#") toks.push({ ref: parseInt(w.slice(1), 10) });
+			else if (w === "$") toks.push(null);
+			else if (w === "*") toks.push("*");
+			else if (w[0] === ".") toks.push({ en: w });
+			else if (/^[+\-]?(\d+\.?\d*|\.\d+)(E[+\-]?\d+)?$/i.test(w)) toks.push(parseFloat(w));
+			else toks.push({ kw: w });
+		}
+		return toks;
+	}
+	function parseList(toks, pos) {
+		const out = [];
+		while (pos < toks.length) {
+			const t = toks[pos];
+			if (t === ")") return [out, pos + 1];
+			if (t === "(") {
+				const [sub, p2] = parseList(toks, pos + 1);
+				out.push(sub);
+				pos = p2;
+				continue;
+			}
+			if (t === ",") {
+				pos++;
+				continue;
+			}
+			out.push(t);
+			pos++;
+			if (t && typeof t === "object" && "kw" in t && toks[pos] === "(") {
+				const [sub, p2] = parseList(toks, pos + 1);
+				out.push(sub);
+				pos = p2;
+			}
+		}
+		return [out, pos];
+	}
+	function parseStepEntities(text) {
+		const di = text.indexOf("DATA;");
+		const data = di >= 0 ? text.slice(di + 5) : text;
+		const ents = /* @__PURE__ */ new Map();
+		let cur = "";
+		let inStr = false;
+		const stmts = [];
+		for (let i = 0; i < data.length; i++) {
+			const c = data[i];
+			if (c === "'") inStr = !inStr;
+			if (c === ";" && !inStr) {
+				stmts.push(cur);
+				cur = "";
+				if (data.startsWith("ENDSEC", i + 1)) break;
+				continue;
+			}
+			cur += c;
+		}
+		for (const raw of stmts) {
+			const s = raw.trim();
+			const m = /^#(\d+)\s*=\s*([\s\S]*)$/.exec(s);
+			if (!m) continue;
+			const id = parseInt(m[1], 10);
+			const body = m[2].trim();
+			const toks = tokenize(body);
+			if (body[0] === "(") {
+				const [lst] = parseList(toks, 1);
+				const parts = [];
+				for (let k = 0; k < lst.length; k++) {
+					const t = lst[k];
+					if (t && typeof t === "object" && "kw" in t) parts.push({
+						name: t.kw,
+						args: Array.isArray(lst[k + 1]) ? lst[k + 1] : []
+					});
+				}
+				ents.set(id, {
+					name: "COMPLEX",
+					args: [],
+					parts
+				});
+			} else {
+				const nm = toks[0] && typeof toks[0] === "object" && "kw" in toks[0] ? toks[0].kw : "";
+				const open = toks.indexOf("(");
+				const [args] = open >= 0 ? parseList(toks, open + 1) : [[]];
+				ents.set(id, {
+					name: nm,
+					args
+				});
+			}
+		}
+		return ents;
+	}
+	const isRef = (v) => !!v && typeof v === "object" && "ref" in v;
+	const rid = (v) => isRef(v) ? v.ref : -1;
+	const sub = (a, b) => [
+		a[0] - b[0],
+		a[1] - b[1],
+		a[2] - b[2]
+	];
+	const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+	const cross = (a, b) => [
+		a[1] * b[2] - a[2] * b[1],
+		a[2] * b[0] - a[0] * b[2],
+		a[0] * b[1] - a[1] * b[0]
+	];
+	const norm = (a) => {
+		const L = Math.hypot(a[0], a[1], a[2]) || 1;
+		return [
+			a[0] / L,
+			a[1] / L,
+			a[2] / L
+		];
+	};
+	var Model = class {
+		E;
+		scale = 1;
+		constructor(E) {
+			this.E = E;
+		}
+		get(id) {
+			return this.E.get(id);
+		}
+		point(id) {
+			const a = this.E.get(id)?.args[1] || [
+				0,
+				0,
+				0
+			];
+			return [
+				Number(a[0]) || 0,
+				Number(a[1]) || 0,
+				Number(a[2]) || 0
+			];
+		}
+		dir(id) {
+			const a = this.E.get(id)?.args[1] || [
+				0,
+				0,
+				1
+			];
+			return norm([
+				Number(a[0]) || 0,
+				Number(a[1]) || 0,
+				Number(a[2]) || 0
+			]);
+		}
+		vertex(id) {
+			const e = this.E.get(id);
+			return e ? this.point(rid(e.args[1])) : [
+				0,
+				0,
+				0
+			];
+		}
+		placement(id) {
+			const e = this.E.get(id);
+			if (!e) return {
+				loc: [
+					0,
+					0,
+					0
+				],
+				axis: [
+					0,
+					0,
+					1
+				],
+				refd: null
+			};
+			return {
+				loc: isRef(e.args[1]) ? this.point(e.args[1].ref) : [
+					0,
+					0,
+					0
+				],
+				axis: isRef(e.args[2]) ? this.dir(e.args[2].ref) : [
+					0,
+					0,
+					1
+				],
+				refd: isRef(e.args[3]) ? this.dir(e.args[3].ref) : null
+			};
+		}
+		detectUnits() {
+			for (const e of this.E.values()) {
+				const parts = e.parts || (e.name === "SI_UNIT" ? [{
+					name: "SI_UNIT",
+					args: e.args
+				}] : []);
+				for (const p of parts) {
+					if (p.name === "SI_UNIT") {
+						const pre = p.args[0], unit = p.args[1];
+						if (unit && typeof unit === "object" && "en" in unit && unit.en === ".METRE.") {
+							if (pre && typeof pre === "object" && "en" in pre) {
+								if (pre.en === ".MILLI.") return 1;
+								if (pre.en === ".CENTI.") return 10;
+								if (pre.en === ".MICRO.") return .001;
+								return 1e3;
+							}
+							return 1e3;
+						}
+					}
+					if (p.name === "CONVERSION_BASED_UNIT") {
+						if (String(p.args[0] || "").toUpperCase().includes("INCH")) return 25.4;
+					}
+				}
+			}
+			return 1;
+		}
+	};
+	function findSpan(n, p, u, U) {
+		if (u >= U[n + 1]) return n;
+		if (u <= U[p]) return p;
+		let lo = p, hi = n + 1, mid = lo + hi >> 1;
+		while (u < U[mid] || u >= U[mid + 1]) {
+			if (u < U[mid]) hi = mid;
+			else lo = mid;
+			mid = lo + hi >> 1;
+		}
+		return mid;
+	}
+	function bsplinePoint(p, U, P, w, u) {
+		const span = findSpan(P.length - 1, p, u, U);
+		const d = [];
+		for (let j = 0; j <= p; j++) {
+			const q = P[span - p + j];
+			const wj = w ? w[span - p + j] : 1;
+			d.push([
+				q[0] * wj,
+				q[1] * wj,
+				q[2] * wj,
+				wj
+			]);
+		}
+		for (let r = 1; r <= p; r++) for (let j = p; j >= r; j--) {
+			const i = span - p + j;
+			const den = U[i + p - r + 1] - U[i];
+			const a = den !== 0 ? (u - U[i]) / den : 0;
+			for (let k = 0; k < 4; k++) d[j][k] = (1 - a) * d[j - 1][k] + a * d[j][k];
+		}
+		const W = d[p][3] || 1;
+		return [
+			d[p][0] / W,
+			d[p][1] / W,
+			d[p][2] / W
+		];
+	}
+	function curveSampler(M, id, p1, p2) {
+		const e = M.get(id);
+		if (!e) return null;
+		let name = e.name;
+		let args = e.args;
+		let weights = null;
+		if (name === "COMPLEX" && e.parts) {
+			const b = e.parts.find((p) => p.name === "B_SPLINE_CURVE_WITH_KNOTS") || e.parts.find((p) => p.name === "B_SPLINE_CURVE");
+			const base = e.parts.find((p) => p.name === "B_SPLINE_CURVE");
+			const rt = e.parts.find((p) => p.name === "RATIONAL_B_SPLINE_CURVE");
+			if (b && base) {
+				name = "B_SPLINE_CURVE_WITH_KNOTS";
+				args = [
+					base.args[0],
+					base.args[1],
+					base.args[2],
+					base.args[3],
+					base.args[4],
+					base.args[5],
+					b.args[0],
+					b.args[1],
+					b.args[2]
+				];
+			}
+			if (rt && Array.isArray(rt.args[0])) weights = rt.args[0].map(Number);
+			if (!b) {
+				const c = e.parts.find((p) => p.name === "CIRCLE" || p.name === "LINE");
+				if (c) {
+					name = c.name;
+					args = c.args;
+				}
+			}
+		}
+		if (name === "LINE") return () => [p1, p2];
+		if (name === "CIRCLE") {
+			const pl = M.placement(rid(args[1]));
+			const R = Number(args[2]);
+			const z = pl.axis;
+			let x = pl.refd;
+			if (!x) x = Math.abs(z[0]) < .9 ? [
+				1,
+				0,
+				0
+			] : [
+				0,
+				1,
+				0
+			];
+			x = norm(sub(x, [
+				z[0] * dot(x, z),
+				z[1] * dot(x, z),
+				z[2] * dot(x, z)
+			]));
+			const y = cross(z, x);
+			const ang = (p) => {
+				const d = sub(p, pl.loc);
+				return Math.atan2(dot(d, y), dot(d, x));
+			};
+			return (n) => {
+				const same = Math.hypot(...sub(p1, p2)) < 1e-7;
+				const a1 = ang(p1);
+				let dA;
+				if (same) dA = 2 * Math.PI;
+				else {
+					dA = (ang(p2) - a1) % (2 * Math.PI);
+					if (dA < 0) dA += 2 * Math.PI;
+					if (dA > Math.PI) dA -= 2 * Math.PI;
+				}
+				const out = [];
+				const steps = Math.max(8, n);
+				for (let i = 0; i <= steps; i++) {
+					const t = a1 + dA * i / steps;
+					out.push([
+						pl.loc[0] + R * (Math.cos(t) * x[0] + Math.sin(t) * y[0]),
+						pl.loc[1] + R * (Math.cos(t) * x[1] + Math.sin(t) * y[1]),
+						pl.loc[2] + R * (Math.cos(t) * x[2] + Math.sin(t) * y[2])
+					]);
+				}
+				out[0] = p1;
+				if (!same) out[out.length - 1] = p2;
+				return out;
+			};
+		}
+		if (name === "B_SPLINE_CURVE_WITH_KNOTS" || name === "B_SPLINE_CURVE") {
+			const deg = Number(args[1]);
+			const cps = args[2].map((r) => M.point(rid(r)));
+			let knots = [];
+			if (name === "B_SPLINE_CURVE_WITH_KNOTS") {
+				const mult = args[6].map(Number);
+				const kv = args[7].map(Number);
+				mult.forEach((m, i) => {
+					for (let k = 0; k < m; k++) knots.push(kv[i]);
+				});
+			} else {
+				for (let i = 0; i <= deg; i++) knots.push(0);
+				const inner = cps.length - deg - 1;
+				for (let i = 1; i <= inner; i++) knots.push(i / (inner + 1));
+				for (let i = 0; i <= deg; i++) knots.push(1);
+			}
+			if (!weights && Array.isArray(e.weights)) weights = null;
+			return (n) => {
+				const u0 = knots[deg], u1 = knots[knots.length - deg - 1];
+				const steps = Math.max(24, n);
+				const out = [];
+				for (let i = 0; i <= steps; i++) out.push(bsplinePoint(deg, knots, cps, weights, u0 + (u1 - u0) * i / steps));
+				const d0 = Math.hypot(...sub(out[0], p1));
+				if (Math.hypot(...sub(out[out.length - 1], p1)) < d0) out.reverse();
+				out[0] = p1;
+				if (Math.hypot(...sub(p1, p2)) > 1e-7) out[out.length - 1] = p2;
+				return out;
+			};
+		}
+		if (name === "POLYLINE") {
+			const pts = args[1].map((r) => M.point(rid(r)));
+			return () => pts;
+		}
+		if (name === "TRIMMED_CURVE" || name === "SURFACE_CURVE" || name === "SEAM_CURVE") return curveSampler(M, rid(args[1]), p1, p2);
+		return null;
+	}
+	function readFaces(M) {
+		const faces = [];
+		for (const e of M.E.values()) {
+			if (e.name !== "ADVANCED_FACE" && e.name !== "FACE_SURFACE") continue;
+			const surf = rid(e.args[2]);
+			const se = M.get(surf);
+			let stype = se?.name || "";
+			if (se?.name === "COMPLEX" && se.parts) stype = se.parts.map((p) => p.name).join("+");
+			const loops = [];
+			for (const b of e.args[1] || []) {
+				const bound = M.get(rid(b));
+				if (!bound) continue;
+				const loop = M.get(rid(bound.args[1]));
+				if (!loop || loop.name !== "EDGE_LOOP") continue;
+				const oes = [];
+				for (const oe of loop.args[1] || []) {
+					const o = M.get(rid(oe));
+					if (!o) continue;
+					const ecId = rid(o.args[3]);
+					const ec = M.get(ecId);
+					if (!ec) continue;
+					let v1 = rid(ec.args[1]), v2 = rid(ec.args[2]);
+					if ((o.args[4] && typeof o.args[4] === "object" && "en" in o.args[4] ? o.args[4].en : ".T.") === ".F.") [v1, v2] = [v2, v1];
+					oes.push({
+						ec: ecId,
+						a: v1,
+						b: v2,
+						curve: rid(ec.args[3])
+					});
+				}
+				loops.push(oes);
+			}
+			faces.push({
+				surf,
+				stype,
+				loops
+			});
+		}
+		return faces;
+	}
+	function detectAxis(M) {
+		const cands = [];
+		for (const e of M.E.values()) {
+			let plId = -1;
+			let w = 0;
+			if (e.name === "CIRCLE") {
+				plId = rid(e.args[1]);
+				w = 1;
+			} else if ([
+				"CYLINDRICAL_SURFACE",
+				"CONICAL_SURFACE",
+				"TOROIDAL_SURFACE",
+				"DEGENERATE_TOROIDAL_SURFACE"
+			].includes(e.name)) {
+				plId = rid(e.args[1]);
+				w = 2;
+			} else if (e.name === "SURFACE_OF_REVOLUTION") {
+				const a1 = M.get(rid(e.args[2]));
+				if (a1) cands.push({
+					dir: M.dir(rid(a1.args[2])),
+					loc: M.point(rid(a1.args[1])),
+					w: 2
+				});
+				continue;
+			}
+			if (plId < 0) continue;
+			const pl = M.placement(plId);
+			cands.push({
+				dir: pl.axis,
+				loc: pl.loc,
+				w
+			});
+		}
+		if (!cands.length) return {
+			dir: [
+				0,
+				0,
+				1
+			],
+			pt: [
+				0,
+				0,
+				0
+			]
+		};
+		const groups = [];
+		for (const c of cands) {
+			let g = groups.find((g) => Math.abs(dot(g.dir, c.dir)) > .9999);
+			if (!g) {
+				g = {
+					dir: c.dir,
+					items: [],
+					w: 0
+				};
+				groups.push(g);
+			}
+			g.items.push(c);
+			g.w += c.w;
+		}
+		groups.sort((a, b) => b.w - a.w);
+		const g = groups[0];
+		const dir = g.dir;
+		let tmp = Math.abs(dir[0]) < .9 ? [
+			1,
+			0,
+			0
+		] : [
+			0,
+			1,
+			0
+		];
+		const u = norm(sub(tmp, [
+			dir[0] * dot(tmp, dir),
+			dir[1] * dot(tmp, dir),
+			dir[2] * dot(tmp, dir)
+		]));
+		const v = cross(dir, u);
+		const lines = [];
+		for (const c of g.items) {
+			const a = dot(c.loc, u), b = dot(c.loc, v);
+			const l = lines.find((l) => Math.hypot(l.a - a, l.b - b) < .001 * Math.max(1, M.scale));
+			if (l) l.w += c.w;
+			else lines.push({
+				a,
+				b,
+				w: c.w,
+				loc: c.loc
+			});
+		}
+		lines.sort((x, y) => y.w - x.w);
+		return {
+			dir,
+			pt: lines[0].loc
+		};
+	}
+	const DBG = {};
+	function extractStepProfile(text) {
+		const warnings = [];
+		const E = parseStepEntities(text);
+		if (!E.size) throw new Error("El archivo no parece un STEP válido (sin entidades).");
+		const M = new Model(E);
+		M.scale = M.detectUnits();
+		const A = detectAxis(M).dir;
+		let tmp = Math.abs(A[0]) < .9 ? [
+			1,
+			0,
+			0
+		] : [
+			0,
+			1,
+			0
+		];
+		const u = norm(sub(tmp, [
+			A[0] * dot(tmp, A),
+			A[1] * dot(tmp, A),
+			A[2] * dot(tmp, A)
+		]));
+		const v = cross(A, u);
+		const S = M.scale;
+		const zr = (p) => {
+			const d = p;
+			const a = dot(d, u), b = dot(d, v);
+			return {
+				z: dot(d, A) * S,
+				r: Math.hypot(a, b) * S,
+				th: Math.atan2(b, a),
+				rho: Math.hypot(a, b)
+			};
+		};
+		const faces = readFaces(M);
+		const edgeFaces = /* @__PURE__ */ new Map();
+		for (const f of faces) for (const lp of f.loops) for (const oe of lp) {
+			const arr = edgeFaces.get(oe.ec) || [];
+			arr.push(f);
+			edgeFaces.set(oe.ec, arr);
+		}
+		const segs = [];
+		const tolAxis = 1e-6 * Math.max(1, 1 / S) + 1e-9;
+		for (const [ecId] of edgeFaces) {
+			const ec = E.get(ecId);
+			const v1 = rid(ec.args[1]), v2 = rid(ec.args[2]);
+			const sampler = curveSampler(M, rid(ec.args[3]), M.vertex(v1), M.vertex(v2));
+			if (!sampler) continue;
+			const q = sampler(96).map(zr);
+			const off = q.filter((p) => p.rho > tolAxis * 10 + 1e-7);
+			if (off.length < 2) continue;
+			let sx = 0, sy = 0;
+			for (const p of off) {
+				sx += Math.cos(2 * p.th);
+				sy += Math.sin(2 * p.th);
+			}
+			if (Math.hypot(sx, sy) / off.length < .9995) continue;
+			let th = Math.atan2(sy, sx) / 2;
+			let side = 0;
+			for (const p of off) side += Math.cos(p.th - th);
+			if (side < 0) th += Math.PI;
+			th = Math.atan2(Math.sin(th), Math.cos(th));
+			segs.push({
+				ec: ecId,
+				v1,
+				v2,
+				pts: q.map((p) => ({
+					z: p.z,
+					r: p.r
+				})),
+				th
+			});
+		}
+		if (!segs.length) throw new Error("No se encontraron aristas de perfil (meridianas). ¿Es un modelo de revolución?");
+		const groups = [];
+		const angDiff = (a, b) => {
+			let d = Math.abs(a - b) % (2 * Math.PI);
+			if (d > Math.PI) d = 2 * Math.PI - d;
+			return d;
+		};
+		for (const s of segs) {
+			let g = groups.find((g) => angDiff(g.th, s.th) < .01);
+			if (!g) {
+				g = {
+					th: s.th,
+					segs: [],
+					len: 0
+				};
+				groups.push(g);
+			}
+			g.segs.push(s);
+			for (let i = 1; i < s.pts.length; i++) g.len += dist(s.pts[i - 1], s.pts[i]);
+		}
+		DBG.groups = groups.map((g) => [
+			g.th,
+			g.segs.length,
+			g.len
+		]);
+		DBG.segs = segs.length;
+		groups.sort((a, b) => b.len - a.len);
+		const chosen = groups[0].segs;
+		const polys = chosen.map((s) => ({
+			v1: s.v1,
+			v2: s.v2,
+			pts: s.pts,
+			planar: false
+		}));
+		const deg = /* @__PURE__ */ new Map();
+		for (const p of polys) {
+			deg.set(p.v1, (deg.get(p.v1) || 0) + 1);
+			deg.set(p.v2, (deg.get(p.v2) || 0) + 1);
+		}
+		const openV = [...deg.entries()].filter(([, d]) => d === 1).map(([vv]) => vv);
+		const usedConn = /* @__PURE__ */ new Set();
+		for (const f of faces) {
+			if (!f.stype.includes("PLANE")) continue;
+			const pl = M.placement(rid(E.get(f.surf).args[1]));
+			if (Math.abs(Math.abs(dot(pl.axis, A)) - 1) > 1e-4) continue;
+			const vs = /* @__PURE__ */ new Set();
+			for (const lp of f.loops) for (const oe of lp) {
+				vs.add(oe.a);
+				vs.add(oe.b);
+			}
+			const cand = openV.filter((vv) => vs.has(vv));
+			if (cand.length < 2) continue;
+			const left = cand.slice();
+			while (left.length >= 2) {
+				const a = left.shift();
+				let bi = 0, bd = 1e400;
+				left.forEach((b, i) => {
+					const d = Math.hypot(...sub(M.vertex(a), M.vertex(b)));
+					if (d < bd) {
+						bd = d;
+						bi = i;
+					}
+				});
+				const b = left.splice(bi, 1)[0];
+				const key = [a, b].sort((x, y) => x - y).join("-");
+				if (usedConn.has(key)) continue;
+				usedConn.add(key);
+				polys.push({
+					v1: a,
+					v2: b,
+					pts: [zr(M.vertex(a)), zr(M.vertex(b))].map((p) => ({
+						z: p.z,
+						r: p.r
+					})),
+					planar: true
+				});
+			}
+		}
+		const adj = /* @__PURE__ */ new Map();
+		polys.forEach((p, i) => {
+			for (const vv of [p.v1, p.v2]) {
+				const a = adj.get(vv) || [];
+				a.push(i);
+				adj.set(vv, a);
+			}
+		});
+		const used = /* @__PURE__ */ new Set();
+		const loops = [];
+		for (let i0 = 0; i0 < polys.length; i0++) {
+			if (used.has(i0)) continue;
+			const pts = [];
+			let i = i0;
+			let vtx = polys[i].v1;
+			let guard = 0;
+			while (!used.has(i) && guard++ < polys.length + 2) {
+				used.add(i);
+				const p = polys[i];
+				const seq = p.v1 === vtx ? p.pts : p.pts.slice().reverse();
+				for (let k = pts.length ? 1 : 0; k < seq.length; k++) pts.push(seq[k]);
+				vtx = p.v1 === vtx ? p.v2 : p.v1;
+				const nxt = (adj.get(vtx) || []).filter((j) => !used.has(j));
+				if (!nxt.length) break;
+				i = nxt[0];
+			}
+			if (pts.length > 3) loops.push(pts);
+		}
+		DBG.polys = polys.length;
+		DBG.loops = loops.map((l) => l.length);
+		DBG.openV = openV.length;
+		if (!loops.length) throw new Error("No se pudo cerrar la sección del perfil.");
+		loops.sort((a, b) => Math.abs(signedArea(b)) - Math.abs(signedArea(a)));
+		let loop = loops[0];
+		if (dist(loop[0], loop[loop.length - 1]) > 1e-4) warnings.push("La sección principal no cerró exactamente; se cerró con una recta.");
+		loop = densify(loop, .05);
+		if (dist(loop[0], loop[loop.length - 1]) > 1e-6) loop.push({ ...loop[0] });
+		const { inner, outer } = splitInnerOuter(loop, warnings);
+		let zMin = 1e400, zMax = -1e400, rMax = -1e400;
+		for (const p of loop) {
+			zMin = Math.min(zMin, p.z);
+			zMax = Math.max(zMax, p.z);
+			rMax = Math.max(rMax, p.r);
+		}
+		return {
+			loop,
+			inner,
+			outer,
+			axisDir: A,
+			unitScale: S,
+			stats: {
+				entities: E.size,
+				faces: faces.length,
+				sectionEdges: chosen.length,
+				loops: loops.length,
+				zMin,
+				zMax,
+				rMax,
+				odMax: 2 * rMax
+			},
+			warnings
+		};
+	}
+	/**
+	* Separa la sección en perfil interior (lado mandril) y exterior (lado rodillo).
+	* La zona de interés es el barril/cono/labio: desde el radio máximo hacia radios grandes.
+	* Los extremos donde interior y exterior se unen son las caras de los labios (conectores planos radiales).
+	*/
+	function splitInnerOuter(loop, warnings = []) {
+		const n = loop.length - 1;
+		let rMax = -1e400;
+		for (const p of loop) rMax = Math.max(rMax, p.r);
+		const thr = .62 * rMax;
+		const caps = [];
+		{
+			let i = 0;
+			while (i < n) {
+				let j = i;
+				while (j < n && Math.abs(loop[j + 1].z - loop[i].z) < 1e-5) j++;
+				if (j > i && Math.abs(loop[j].r - loop[i].r) > .5 && Math.min(loop[i].r, loop[j].r) > thr) caps.push({
+					i,
+					j,
+					z: loop[i].z
+				});
+				i = j + 1;
+			}
+			if (caps.length >= 2) {
+				const f = caps[0], l = caps[caps.length - 1];
+				if (f.i === 0 && l.j === n && Math.abs(loop[0].z - l.z) < 1e-5) {
+					caps.shift();
+					caps[caps.length - 1] = {
+						i: l.i,
+						j: f.j,
+						z: l.z
+					};
+				}
+			}
+		}
+		if (caps.length < 2) {
+			warnings.push("No se detectaron caras de labio; se usa toda la sección.");
+			return {
+				inner: loop.slice(),
+				outer: loop.slice()
+			};
+		}
+		caps.sort((a, b) => a.z - b.z);
+		const rear = caps[0], front = caps[caps.length - 1];
+		const pathA = [];
+		for (let k = rear.j;; k = (k + 1) % n) {
+			pathA.push(loop[k]);
+			if (k === front.i) break;
+			if (pathA.length > n) break;
+		}
+		const pathB = [];
+		for (let k = rear.i;; k = (k - 1 + n) % n) {
+			pathB.push(loop[k]);
+			if (k === front.j) break;
+			if (pathB.length > n) break;
+		}
+		const meanR = (p) => p.reduce((s, q) => s + q.r, 0) / Math.max(1, p.length);
+		const minR = (p) => p.reduce((s, q) => Math.min(s, q.r), 1e400);
+		let outer = pathA, inner = pathB;
+		if (minR(pathA) < minR(pathB) - 1e-6 || Math.abs(minR(pathA) - minR(pathB)) < 1e-6 && meanR(pathA) < meanR(pathB)) {
+			outer = pathB;
+			inner = pathA;
+		}
+		return {
+			inner: inner.slice(),
+			outer: outer.slice()
+		};
+	}
+	exports.extractStepProfile = extractStepProfile;
+	return exports;
+})({});
+
+  /* ================= Mandril (opcional · calibrar Z) ================= */
+  var MD_KEY = "variforma-studio-v2-mandrel" + SUF, MD_GEO_KEY = "variforma-studio-v2-mandrel-geo" + SUF;
+  function defMand() { return { show: false, name: "", kind: "", swap: false, flipZ: false, dz: 0, dxd: 0, opacity: 0.85,
+    zBase: 0, len: 150, dBase: 200, dNose: 120, useQuick: true }; }
+  var MD = defMand(), mdPolys = [];
+  (function () {
+    var o = lsGetJ(MD_KEY, null); if (o) { for (var k in o) if (k in MD) MD[k] = o[k]; }
+    var g = lsGetJ(MD_GEO_KEY, null);
+    if (g && Array.isArray(g.polys) && MD.name) mdPolys = g.polys.map(function (pl) { return { closed: !!pl.closed, pts: pl.pts.map(function (p) { return { x: p[0], y: p[1] }; }) }; });
+    if (!mdPolys.length) { MD.name = ""; MD.kind = ""; }
+  })();
+  function saveMand() { lsSetJ(MD_KEY, MD); }
+  function saveMandGeo() {
+    if (!mdPolys.length) { try { localStorage.removeItem(MD_GEO_KEY); } catch (e) {} return true; }
+    try {
+      localStorage.setItem(MD_GEO_KEY, JSON.stringify({ polys: mdPolys.map(function (pl) { return { closed: pl.closed, pts: pl.pts.map(function (p) { return [r3(p.x), r3(p.y)]; }) }; }) }));
+      return true;
+    } catch (e) { try { localStorage.removeItem(MD_GEO_KEY); } catch (x) {} return false; }
+  }
+  function hasMandFile() { return mdPolys.length > 0; }
+  // archivo de mandril: coordenadas propias (x, y) -> [Z, radio] mm. DXF: igual que el DXF de la pieza (transversal en diámetro). STP: x = Z, y = Ø = 2R.
+  function mandFileToWorld(p) {
+    var zRaw = MD.swap ? p.y : p.x, xRaw = MD.swap ? p.x : p.y;
+    var z = (MD.flipZ ? -zRaw : zRaw) + (MD.dz || 0);
+    return [z, (xRaw + (MD.dxd || 0)) / 2];
+  }
+  function mandMode() { return hasMandFile() ? "file" : (MD.useQuick ? "quick" : "none"); }
+  function mandWorldPolys() {
+    var m = mandMode();
+    if (m === "file") return mdPolys.map(function (pl) { return { closed: pl.closed, pts: pl.pts.map(mandFileToWorld) }; });
+    if (m === "quick") {
+      var z0 = num(MD.zBase, 0), L = Math.abs(num(MD.len, 0)), rb = Math.abs(num(MD.dBase, 0)) / 2, rn = Math.abs(num(MD.dNose, 0)) / 2;
+      if (!(L > 0) || !(rb > 0 || rn > 0)) return [];
+      return [{ closed: true, pts: [[z0, 0], [z0, rb], [z0 + L, rn], [z0 + L, 0]] }];
+    }
+    return [];
+  }
+  function mandBounds() {
+    var ps = mandWorldPolys(); if (!ps.length) return null;
+    var b = { z0: Infinity, z1: -Infinity, r0: Infinity, r1: -Infinity };
+    ps.forEach(function (pl) { pl.pts.forEach(function (w) { b.z0 = Math.min(b.z0, w[0]); b.z1 = Math.max(b.z1, w[0]); b.r0 = Math.min(b.r0, w[1]); b.r1 = Math.max(b.r1, w[1]); }); });
+    return isFinite(b.z0) ? b : null;
+  }
+  function mandBaseZ() {
+    if (mandMode() === "quick") return num(MD.zBase, 0);
+    var b = mandBounds(); return b ? b.z0 : null;
+  }
+  function mandActive() { return !!MD.show && mandWorldPolys().length > 0; }
+  function clipPlot() { ctx.beginPath(); ctx.rect(PAD_L, 0, cw() - PAD_L, chh() - PAD_B); ctx.clip(); }
+  function drawMandrelBody() {
+    if (!mandActive() || !view.ready) return;
+    var ps = mandWorldPolys(), signs = DUALV ? [1, -1] : [1];
+    var stroke = CAD.on ? "#334155" : "#f0b429", fill = CAD.on ? "rgba(71,85,105,0.16)" : "rgba(240,180,41,0.16)";
+    var op = Math.max(0.05, Math.min(1, MD.opacity == null ? 0.85 : MD.opacity));
+    ctx.save(); clipPlot();
+    signs.forEach(function (sg) {
+      ps.forEach(function (pl) {
+        if (pl.pts.length < 2) return;
+        ctx.beginPath();
+        pl.pts.forEach(function (w, i) { var q = w2sRaw(w[0], sg * w[1]); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); });
+        if (pl.closed) {
+          ctx.closePath();
+          ctx.globalAlpha = op; ctx.fillStyle = fill; ctx.fill();
+        }
+        ctx.globalAlpha = Math.min(1, op + 0.1); ctx.strokeStyle = stroke; ctx.lineWidth = CAD.on ? 1.8 : 2; ctx.lineJoin = "round"; ctx.stroke();
+      });
+    });
+    ctx.restore();
+  }
+  function drawMandrelBaseLine() {
+    if (!mandActive() || !view.ready) return;
+    var zb = mandBaseZ(); if (zb == null) return;
+    var col = CAD.on ? "#b45309" : "#fbbf24";
+    var lab = "Mandril Z=" + (Math.abs(zb) < 5e-4 ? "0" : String(r3(zb)));
+    ctx.save(); clipPlot();
+    ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.setLineDash([7, 4]);
+    ctx.beginPath();
+    if (VERT) { var y = w2sRaw(zb, 0)[1]; ctx.moveTo(PAD_L, y); ctx.lineTo(cw(), y); }
+    else { var x = w2sRaw(zb, 0)[0]; ctx.moveTo(x, 0); ctx.lineTo(x, chh() - PAD_B); }
+    ctx.stroke(); ctx.setLineDash([]);
+    ctx.font = "bold 11px system-ui, sans-serif"; ctx.fillStyle = col;
+    if (VERT) { var yy = w2sRaw(zb, 0)[1]; ctx.textAlign = "right"; ctx.textBaseline = "bottom"; ctx.fillText(lab, cw() - 6, yy - 3); }
+    else { var xx = w2sRaw(zb, 0)[0]; ctx.textAlign = "left"; ctx.textBaseline = "bottom"; ctx.fillText(lab, xx + 4, chh() - PAD_B - 4); }
+    ctx.restore();
+  }
+  function setMandStatus(t, cls) { var s = document.getElementById("v2MandStatus"); if (s) { s.textContent = t; s.className = "plano-status" + (cls ? " " + cls : ""); } }
+  function syncMandUI() {
+    var q = function (id) { return document.getElementById(id); };
+    if (!q("v2MandSec")) return;
+    var has = hasMandFile(), m = mandMode();
+    q("v2MandShow").checked = !!MD.show;
+    q("v2MandInd").hidden = !MD.show;
+    q("v2MandInd").textContent = MD.show ? (m === "none" ? "activo (sin perfil)" : "activo") : "";
+    q("v2MandClear").disabled = !has;
+    q("v2MandName").textContent = has ? (MD.name || "archivo") + " · " + (MD.kind === "step" ? "STP sección Z–R" : "DXF") : "sin archivo (se usa el mandril rápido)";
+    q("v2MandDz").value = r3(MD.dz || 0);
+    q("v2MandDx").value = r3(MD.dxd || 0);
+    ["v2MandDz", "v2MandDx", "v2MandFlipZ", "v2MandSwap", "v2MandOpacity", "v2MandZero"].forEach(function (id) { q(id).disabled = !has; });
+    q("v2MandSec").querySelectorAll("[data-mdz]").forEach(function (b) { b.disabled = !has; });
+    q("v2MandFlipZ").setAttribute("aria-pressed", MD.flipZ ? "true" : "false"); q("v2MandFlipZ").classList.toggle("on", MD.flipZ);
+    q("v2MandSwap").setAttribute("aria-pressed", MD.swap ? "true" : "false"); q("v2MandSwap").classList.toggle("on", MD.swap);
+    var opv = Math.round((MD.opacity == null ? 0.85 : MD.opacity) * 100);
+    q("v2MandOpacity").value = opv; q("v2MandOpacityVal").textContent = opv + " %";
+    q("v2MandQuick").checked = !!MD.useQuick;
+    q("v2MandZBase").value = r3(num(MD.zBase, 0));
+    q("v2MandLen").value = r3(num(MD.len, 0));
+    q("v2MandDBase").value = r3(num(MD.dBase, 0));
+    q("v2MandDNose").value = r3(num(MD.dNose, 0));
+    var zb = mandBaseZ();
+    q("v2MandRead").textContent = "Base del mandril: " + (zb == null ? "—" : "Z = " + r3(zb) + " mm") + (m === "file" ? " (archivo)" : (m === "quick" ? " (mandril rápido)" : ""));
+    q("v2MandFit").disabled = !mandWorldPolys().length;
+  }
+  function setMandShow(on) { MD.show = !!on; saveMand(); syncMandUI(); draw(); }
+  function loadMandrelText(text, name) {
+    text = String(text || ""); name = String(name || "");
+    var isStep = /\.(stp|step)$/i.test(name) || /^\s*ISO-10303-21/i.test(text);
+    var polys = [], kind = "";
+    if (isStep) {
+      if (typeof VFSTEP === "undefined" || !VFSTEP.extractStepProfile) throw new Error("Lector STP no disponible.");
+      var prof = VFSTEP.extractStepProfile(text);
+      var loop = (prof.loop || []).map(function (p) { return { x: p.z, y: 2 * p.r }; });
+      if (loop.length < 3) throw new Error("El STP no tiene sección de perfil.");
+      polys = [{ closed: true, pts: loop }]; kind = "step";
+    } else {
+      if (/^AutoCAD Binary DXF/.test(text)) throw new Error("Ese DXF es binario. Guárdelo como DXF ASCII desde su CAD.");
+      var ents = parseDxf(text);
+      if (!ents.length) throw new Error("Ese archivo no es un DXF ASCII ni un STP/STEP con perfil.");
+      polys = ents.filter(function (e) { return e.pts && e.pts.length >= 2; }).map(function (e) {
+        var a = e.pts[0], b = e.pts[e.pts.length - 1];
+        return { closed: e.kind === "circle" || Math.hypot(a.x - b.x, a.y - b.y) < 1e-6, pts: e.pts.map(function (p) { return { x: p.x, y: p.y }; }) };
+      });
+      kind = "dxf";
+    }
+    mdPolys = polys; MD.name = name || (kind === "step" ? "mandril.stp" : "mandril.dxf"); MD.kind = kind;
+    MD.swap = false; MD.flipZ = false; MD.dz = 0; MD.dxd = 0; MD.show = true;
+    var kept = saveMandGeo(); saveMand(); syncMandUI(); fitMandrel();
+    var b = mandBounds();
+    setMandStatus("Mandril cargado 1:1: " + polys.length + (kind === "step" ? " sección" : " entidades") + " · Z " + r3(b.z0) + " a " + r3(b.z1) + " mm · Ø máx " + r3(2 * Math.max(Math.abs(b.r0), Math.abs(b.r1))) + " mm." + (kept ? "" : " (No cupo en el almacenamiento: se conserva solo en esta sesión.)"), "ok");
+    return polys.length;
+  }
+  function clearMandrel() {
+    mdPolys = []; MD.name = ""; MD.kind = ""; MD.swap = false; MD.flipZ = false; MD.dz = 0; MD.dxd = 0;
+    saveMandGeo(); saveMand(); syncMandUI(); setMandStatus("Archivo de mandril quitado." + (MD.useQuick ? " Se usa el mandril rápido." : ""), ""); draw();
+  }
+  function mandZeroBase() {
+    if (!hasMandFile()) return;
+    var b = mandBounds(); if (!b) return;
+    MD.dz = r3((MD.dz || 0) - b.z0); saveMand(); syncMandUI(); draw();
+    setMandStatus("Base del mandril (Z mínimo) puesta en Z = 0.0 mm · ΔZ " + r3(MD.dz) + " mm.", "ok");
+  }
+  function alignToMandrel() {
+    var zb = mandBaseZ();
+    if (zb == null) { setMandStatus("Primero defina el mandril (archivo o mandril rápido).", "warn"); return null; }
+    var done = [];
+    if (dxfEnts.length) {
+      var b = dxfBounds();
+      if (b) { DX.dz = r3((DX.dz || 0) + (zb - b.z0)); saveDxf(); syncDxfUI(); done.push("DXF (su Z mínimo " + r3(b.z0) + " → " + r3(zb) + ")"); }
+    }
+    try {
+      var P = window.__vfPlano;
+      if (P && P.hasImage && P.hasImage()) { P.set({ z0: zb }); done.push("plano (origen Z0 → " + r3(zb) + ")"); }
+    } catch (e) {}
+    draw();
+    if (!done.length) setMandStatus("No hay DXF ni plano cargado para alinear. Base del mandril: Z = " + r3(zb) + " mm.", "warn");
+    else setMandStatus("Alineado a la base del mandril Z = " + r3(zb) + " mm: " + done.join(" · ") + ".", "ok");
+    syncMandUI();
+    return { base: zb, done: done };
+  }
+  function fitMandrel() {
+    var b = mandBounds(); if (!b) return;
+    var r0 = Math.min(0, b.r0), r1 = Math.max(0, b.r1);
+    if (DUALV) { var m = Math.max(Math.abs(r0), Math.abs(r1)); r0 = -m; r1 = m; }
+    try { fitBox(b.z0, b.z1, r0, r1, 30); } catch (e) {}
+    draw();
+  }
+  function buildMandrel() {
+    var body = document.querySelector("#planoPanel .plano-body");
+    if (!body) return;
+    var sec = h('<div class="plano-sec v2-sec v2-mand" id="v2MandSec"><h4>Mandril (opcional · calibrar Z) <span class="v2-mand-ind" id="v2MandInd" hidden></span></h4>' +
+      '<div class="plano-row"><label class="chk"><input type="checkbox" id="v2MandShow"> Ver mandril</label>' +
+      '<span class="plano-note">Apagado por defecto; no cambia el plano ni el DXF de la pieza.</span></div>' +
+      '<div class="v2-mand-sub"><b>A) Archivo de mandril (.DXF o .STP/.STEP) 1:1</b></div>' +
+      '<div class="plano-row"><label class="btn" for="v2MandFile">📂 Cargar mandril</label><input type="file" id="v2MandFile" hidden>' +
+      '<button type="button" class="btn" id="v2MandClear" disabled>🗑 Quitar mandril</button></div>' +
+      '<div class="plano-row"><span class="plano-note" id="v2MandName">sin archivo</span></div>' +
+      '<div class="plano-row"><label>ΔZ mm <input type="number" id="v2MandDz" step="0.1" inputmode="decimal"></label>' +
+      '<button type="button" class="btn" data-mdz="-1">−1</button><button type="button" class="btn" data-mdz="1">+1</button>' +
+      '<button type="button" class="btn" data-mdz="-0.1">−0.1</button><button type="button" class="btn" data-mdz="0.1">+0.1</button></div>' +
+      '<div class="plano-row"><label>ΔX (Ø) mm <input type="number" id="v2MandDx" step="0.1" inputmode="decimal"></label>' +
+      '<button type="button" class="btn" id="v2MandFlipZ" aria-pressed="false">↔ Voltear Z</button>' +
+      '<button type="button" class="btn" id="v2MandSwap" aria-pressed="false">⇄ X↔Z</button></div>' +
+      '<div class="plano-row"><label>Opacidad <input type="range" id="v2MandOpacity" min="5" max="100" step="1"></label><span id="v2MandOpacityVal"></span>' +
+      '<button type="button" class="btn" id="v2MandZero" title="Ajusta ΔZ para que la base (Z mínimo) del mandril quede en Z = 0.0 mm">Z=0 en base</button></div>' +
+      '<div class="v2-mand-sub"><b>B) Mandril rápido (referencia paramétrica)</b> <label class="chk"><input type="checkbox" id="v2MandQuick" checked> usar si no hay archivo</label></div>' +
+      '<div class="plano-row"><label>Z base <input type="number" id="v2MandZBase" step="0.1" inputmode="decimal"></label>' +
+      '<label>Largo Z <input type="number" id="v2MandLen" step="1" min="0" inputmode="decimal"></label></div>' +
+      '<div class="plano-row"><label>Ø base <input type="number" id="v2MandDBase" step="1" min="0" inputmode="decimal"></label>' +
+      '<label>Ø nariz/frente <input type="number" id="v2MandDNose" step="1" min="0" inputmode="decimal"></label></div>' +
+      '<div class="plano-row"><button type="button" class="btn" id="v2MandAlign" title="Mueve el DXF de la pieza (su Z mínimo) y/o el origen Z0 del plano a la base del mandril">🎯 Alinear Z del plano/DXF al mandril</button>' +
+      '<button type="button" class="btn" id="v2MandFit">⛶ Ver mandril</button></div>' +
+      '<div class="plano-read" id="v2MandRead">—</div>' +
+      '<div class="plano-status" id="v2MandStatus"></div></div>');
+    var dxfSec = document.getElementById("v2DxfSec");
+    if (dxfSec && dxfSec.nextSibling) body.insertBefore(sec, dxfSec.nextSibling); else body.appendChild(sec);
+    var q = function (id) { return sec.querySelector("#" + id); };
+    q("v2MandShow").addEventListener("change", function (ev) { setMandShow(ev.target.checked); });
+    q("v2MandFile").addEventListener("change", function (ev) {
+      var f = ev.target.files && ev.target.files[0]; if (!f) return;
+      var rd = new FileReader();
+      rd.onload = function () { try { loadMandrelText(String(rd.result || ""), f.name); } catch (e) { setMandStatus("No se pudo leer el mandril: " + (e && e.message ? e.message : e), "warn"); } };
+      rd.onerror = function () { setMandStatus("No se pudo leer ese archivo.", "warn"); };
+      rd.readAsText(f);
+      ev.target.value = "";
+    });
+    q("v2MandClear").addEventListener("click", clearMandrel);
+    q("v2MandDz").addEventListener("change", function (ev) { MD.dz = num(ev.target.value, 0); saveMand(); syncMandUI(); draw(); });
+    sec.querySelectorAll("[data-mdz]").forEach(function (b) { b.addEventListener("click", function () { MD.dz = r3((MD.dz || 0) + Number(b.getAttribute("data-mdz"))); saveMand(); syncMandUI(); draw(); }); });
+    q("v2MandDx").addEventListener("change", function (ev) { MD.dxd = num(ev.target.value, 0); saveMand(); syncMandUI(); draw(); });
+    q("v2MandFlipZ").addEventListener("click", function () { MD.flipZ = !MD.flipZ; saveMand(); syncMandUI(); draw(); });
+    q("v2MandSwap").addEventListener("click", function () { MD.swap = !MD.swap; saveMand(); syncMandUI(); draw(); });
+    q("v2MandOpacity").addEventListener("input", function (ev) { MD.opacity = Number(ev.target.value) / 100; saveMand(); syncMandUI(); draw(); });
+    q("v2MandZero").addEventListener("click", mandZeroBase);
+    q("v2MandQuick").addEventListener("change", function (ev) { MD.useQuick = ev.target.checked; saveMand(); syncMandUI(); draw(); });
+    [["v2MandZBase", "zBase"], ["v2MandLen", "len"], ["v2MandDBase", "dBase"], ["v2MandDNose", "dNose"]].forEach(function (p) {
+      q(p[0]).addEventListener("change", function (ev) { MD[p[1]] = num(ev.target.value, p[1] === "zBase" ? 0 : MD[p[1]]); saveMand(); syncMandUI(); draw(); });
+    });
+    q("v2MandAlign").addEventListener("click", alignToMandrel);
+    q("v2MandFit").addEventListener("click", function () { if (!MD.show) setMandShow(true); fitMandrel(); });
+    syncMandUI();
+  }
+
   /* ================= Envoltura de dibujo ================= */
   var _draw = draw;
   draw = function () {
@@ -12345,11 +13430,11 @@ return { generateNC: __req('generate').generateNC, defaultGenParams: __req('gene
     restore = function () { colorForBlock = oc; };
     if (CAD.on) cadFill();
     try { _draw.apply(this, arguments); } finally { if (restore) restore(); }
-    try { drawDxf(); drawProfile(); cadOverlay(); cadLegend(); } catch (e) { console.warn("v2", e); }
+    try { drawDxf(); drawProfile(); drawMandrelBaseLine(); cadOverlay(); cadLegend(); } catch (e) { console.warn("v2", e); }
     try { updatePassLegend(); layoutV2(); } catch (e) { console.warn("v2 pass", e); }
   };
   var _drawGrid = drawGrid;
-  drawGrid = function () { if (CAD.on) cadFill(); return _drawGrid.apply(this, arguments); };
+  drawGrid = function () { if (CAD.on) cadFill(); var g = _drawGrid.apply(this, arguments); try { drawMandrelBody(); } catch (e) { console.warn("v2 mandril", e); } return g; };
 
   /* ================= Interfaz ================= */
   var bar, genPanel, genOpen = false, genCollapsed = false;
@@ -12809,6 +13894,7 @@ return { generateNC: __req('generate').generateNC, defaultGenParams: __req('gene
 
   buildBar();
   buildPlanoExtras();
+  buildMandrel();
   buildGen();
   syncCadButtons();
   draw();
@@ -12834,6 +13920,9 @@ return { generateNC: __req('generate').generateNC, defaultGenParams: __req('gene
       if (/^AutoCAD Binary DXF/.test(t)) return true;
       return /^\s*0\s*[\r\n]+\s*SECTION\b/i.test(t);
     },
+    mandrel: { state: function () { return JSON.parse(JSON.stringify(MD)); }, set: function (o) { for (var k in o) if (k in MD) MD[k] = o[k]; saveMand(); syncMandUI(); draw(); },
+      active: mandActive, mode: mandMode, bounds: mandBounds, base: mandBaseZ, polys: function () { return JSON.parse(JSON.stringify(mandWorldPolys())); },
+      loadText: loadMandrelText, clear: clearMandrel, zeroBase: mandZeroBase, align: alignToMandrel, show: setMandShow, count: function () { return mdPolys.length; } },
     cad: function () { return CAD.on; }, setCad: setCad,
     passColor: function () { return PASSC.on; }, setPassColor: setPassColor,
     passes: function () { return headSims().map(function (p) { var i = passInfo(p[1]); return { head: p[0], list: i ? i.list.map(function (x) { return { n: x.n, tool: x.tool, blocks: x.blocks, color: passPalette()[(x.seq - 1) % passPalette().length] }; }) : [] }; }); },
