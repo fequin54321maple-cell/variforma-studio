@@ -1525,6 +1525,8 @@ Storage.prototype.removeItem=function(k){return r.call(this,this===window.localS
   .p3-apply:disabled { opacity: .45; }
   @media (max-height: 480px) { .p3-ref { width: 22%; } .p3-row .btn { min-height: 32px; padding: 5px 9px; } }
 
+
+
 /* ---------- Variforma Studio v2: DXF 1:1, Plano claro (CAD), PNG, Generador NC ---------- */
 .v2-badge { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 800;
   letter-spacing: .3px; background: #7c3aed; color: #fff; vertical-align: middle; line-height: 1.5; }
@@ -1556,6 +1558,47 @@ canvas#view.v2-trace { cursor: crosshair !important; }
 #stage.v2-tracing > *:not(#view):not(.v2-bar) { pointer-events: none !important; }
 #stage.v2-tracing .v2-bar { pointer-events: auto !important; }
 /*PLANO-F2-CSS-END*/
+/* AVB16: barra v2 dentro de .tools en escritorio (sin encimarse), leyenda de pasadas */
+html .tools > .v2-bar.v2-in-tools { position: static; display: contents; }
+html .tools { z-index: 6; }
+.v2-passlegend { position: absolute; left: 8px; top: 120px; z-index: 4; pointer-events: none; display: flex; flex-direction: column; gap: 1px;
+  padding: 4px 7px; border-radius: 6px; background: var(--hud-bg, rgba(20,25,34,.88)); border: 1px solid var(--line); font-size: 11px; color: var(--text); line-height: 1.35; max-width: 46%; }
+.v2-passlegend[hidden] { display: none; }
+.v2-passlegend b { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.v2-passlegend .v2-pl-row { display: flex; align-items: center; gap: 5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.v2-passlegend .v2-pl-row i { display: inline-block; width: 16px; height: 3px; border-radius: 2px; flex: none; }
+html.v2-cad .v2-passlegend { background: rgba(255,255,255,.92); border-color: #cbd5e1; color: #111827; }
+html.v2-cad .v2-passlegend b { color: #4b5563; }
+html.layout-mobile .v2-passlegend { font-size: 10px; padding: 3px 5px; }
+html.layout-mobile .tools > .v2-bar.v2-in-tools > .tbtn { flex: none; }
+/*PLANO-F2-CSS-END*/
+/* AVB16: barra v2 dentro de .tools en escritorio (sin encimarse), leyenda de pasadas */
+html .tools > .v2-bar.v2-in-tools { position: static; display: contents; }
+html .tools { z-index: 6; }
+.v2-passlegend { position: absolute; left: 8px; top: 120px; z-index: 4; pointer-events: none; display: flex; flex-direction: column; gap: 1px;
+  padding: 4px 7px; border-radius: 6px; background: var(--hud-bg, rgba(20,25,34,.88)); border: 1px solid var(--line); font-size: 11px; color: var(--text); line-height: 1.35; max-width: 46%; }
+.v2-passlegend[hidden] { display: none; }
+.v2-passlegend b { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.v2-passlegend .v2-pl-row { display: flex; align-items: center; gap: 5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.v2-passlegend .v2-pl-row i { display: inline-block; width: 16px; height: 3px; border-radius: 2px; flex: none; }
+html.v2-cad .v2-passlegend { background: rgba(255,255,255,.92); border-color: #cbd5e1; color: #111827; }
+html.v2-cad .v2-passlegend b { color: #4b5563; }
+html.layout-mobile .v2-passlegend { font-size: 10px; padding: 3px 5px; }
+html.layout-mobile .tools > .v2-bar.v2-in-tools > .tbtn { flex: none; }
+/*PLANO-F2-CSS-END*/
+/* AVB16: barra v2 dentro de .tools en escritorio (sin encimarse), leyenda de pasadas */
+html:not(.layout-mobile) .tools > .v2-bar.v2-in-tools { position: static; display: contents; }
+html:not(.layout-mobile) .tools { z-index: 6; }
+.v2-passlegend { position: absolute; left: 8px; top: 120px; z-index: 4; pointer-events: none; display: flex; flex-direction: column; gap: 1px;
+  padding: 4px 7px; border-radius: 6px; background: var(--hud-bg, rgba(20,25,34,.88)); border: 1px solid var(--line); font-size: 11px; color: var(--text); line-height: 1.35; max-width: 46%; }
+.v2-passlegend[hidden] { display: none; }
+.v2-passlegend b { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.v2-passlegend .v2-pl-row { display: flex; align-items: center; gap: 5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.v2-passlegend .v2-pl-row i { display: inline-block; width: 16px; height: 3px; border-radius: 2px; flex: none; }
+html.v2-cad .v2-passlegend { background: rgba(255,255,255,.92); border-color: #cbd5e1; color: #111827; }
+html.v2-cad .v2-passlegend b { color: #4b5563; }
+html.layout-mobile .v2-passlegend { font-size: 10px; padding: 3px 5px; }
+
 </style>
 <style id="vfOpenFixCss">/* iPhone/iOS: el input de archivo cubre su botón (toque directo, sin depender de <label for> ni de input oculto) */
 label.vf-file-lbl{position:relative!important;overflow:hidden!important}
@@ -7183,7 +7226,7 @@ function drawOtherHead() {
     if (!b.points || b.points.length < 2) return;
     const rapid = b.g === 0 || b.kind === "g30" || b.kind === "g28";
     if (isSprayBlock(b)) drawSprayHalo(b, i <= idx ? 1 : 0.5);
-    drawPath(b.points, isSprayBlock(b) ? sprayColor : col, i === idx ? pathW("current") : rapid ? pathW("rapid") : pathW(), rapid ? [7, 5] : [], i === idx ? 1 : i < idx ? 0.72 : 0.3);
+    drawPath(b.points, isSprayBlock(b) ? sprayColor : ((window.__v2PassColor && window.__v2PassColor(s, b)) || col), i === idx /*AVB16-CORE*/ ? pathW("current") : rapid ? pathW("rapid") : pathW(), rapid ? [7, 5] : [], i === idx ? 1 : i < idx ? 0.72 : 0.3);
   });
   const st = stateAt(tl, s);
   if (st.x != null && st.z != null) { drawRoller(st.z, st.x, st.tool); drawHeadTag(o, st); }
@@ -11610,6 +11653,8 @@ return { generateNC: __req('generate').generateNC, defaultGenParams: __req('gene
 })();
 
 
+
+
 /* ---------- Variforma Studio v2: DXF 1:1 · Plano claro (CAD) · PNG · Generador NC ----------
    Todo local en este navegador. Se monta encima de la interfaz del simulador sin cambiar su disposición. */
 (function () {
@@ -11874,25 +11919,282 @@ return { generateNC: __req('generate').generateNC, defaultGenParams: __req('gene
     ctx.restore();
   }
 
+
+  /* ================= AVB16: colores por pasada · acomodo de barras · guardar como ================= */
+  /* ---------- Guardar preguntando nombre y ubicación ---------- */
+  function ensureExt(name, ext) {
+    name = String(name || "").trim().replace(/[\\/:*?"<>|]+/g, "_");
+    if (!name) return "";
+    var e = ext.charAt(0) === "." ? ext : "." + ext;
+    if (name.toLowerCase().slice(-e.length) !== e.toLowerCase()) {
+      // si trae otra extensión conocida, se respeta el nombre y se agrega la correcta solo si no termina en la pedida
+      name = name.replace(/\.(ncd|nc|txt|png)$/i, "");
+      name += (/\.ncd$/i.test(e) && /\.NCD$/.test(ext) ? ".NCD" : e);
+    }
+    return name;
+  }
+  function anchorDownload(blob, name) {
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.style.display = "none";
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }
+  async function saveFileWithPicker(blobOrText, suggestedName, mime, ext, label) {
+    mime = mime || "application/octet-stream"; ext = ext || "";
+    var blob = (blobOrText instanceof Blob) ? blobOrText : new Blob([blobOrText], { type: mime });
+    var res = { ok: false, cancelled: false, method: "", name: suggestedName };
+    if (typeof window.showSaveFilePicker === "function") {
+      try {
+        var acc = {}; acc[mime.split(";")[0]] = [ext.toLowerCase()];
+        if (ext.toLowerCase() !== ext) acc[mime.split(";")[0]].push(ext);
+        var handle = await window.showSaveFilePicker({ suggestedName: suggestedName, types: [{ description: label || "Archivo", accept: acc }] });
+        var w = await handle.createWritable(); await w.write(blob); await w.close();
+        res.ok = true; res.method = "picker"; res.name = handle.name || suggestedName;
+        msg("Guardado " + res.name);
+        return res;
+      } catch (e) {
+        if (e && (e.name === "AbortError" || e.name === "NotAllowedError" && /abort/i.test(e.message || ""))) { res.cancelled = true; res.method = "picker"; return res; }
+        /* otro error (p. ej. iframe sin permiso): se sigue con el método alterno */
+      }
+    }
+    var typed = window.prompt("Nombre del archivo:", suggestedName);
+    if (typed == null) { res.cancelled = true; res.method = "prompt"; return res; }
+    var finalName = ensureExt(typed, ext) || suggestedName;
+    res.name = finalName;
+    var file = null;
+    try { file = new File([blob], finalName, { type: mime.split(";")[0] }); } catch (e) { file = null; }
+    var canShare = false;
+    try { canShare = !!(file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { canShare = false; }
+    if (canShare) {
+      try { await navigator.share({ files: [file], title: finalName }); res.ok = true; res.method = "share"; msg("Guardado/compartido " + finalName); return res; }
+      catch (e) {
+        if (e && e.name === "AbortError") { res.cancelled = true; res.method = "share"; return res; }
+      }
+    }
+    anchorDownload(blob, finalName); res.ok = true; res.method = "download"; msg("Guardado " + finalName);
+    return res;
+  }
+  window.saveFileWithPicker = saveFileWithPicker;
+  function labelForName(name) {
+    if (/\.png$/i.test(name)) return ["image/png", ".png", "Imagen PNG"];
+    return ["text/plain", /\.NCD$/.test(name) ? ".NCD" : (/\.ncd$/i.test(name) ? ".ncd" : (name.match(/\.[A-Za-z0-9]+$/) || [".txt"])[0]), "Programa NC (.NCD)"];
+  }
+  try {
+    if (typeof downloadBlob === "function" && !downloadBlob.__v2picker) {
+      var dl2 = function (blob, name) {
+        var L = labelForName(String(name || ""));
+        return saveFileWithPicker(blob, name, (blob && blob.type) || L[0], L[1], L[2]);
+      };
+      dl2.__v2picker = true;
+      downloadBlob = dl2;
+    }
+  } catch (e) { console.warn("v2 save", e); }
+
+  /* ---------- Colores por pasada ---------- */
+  var PASS_DARK = ["#38bdf8", "#fb923c", "#4ade80", "#f472b6", "#facc15", "#a78bfa", "#f87171", "#2dd4bf"];
+  var PASS_CAD = ["#0284c7", "#ea580c", "#16a34a", "#db2777", "#ca8a04", "#7c3aed", "#dc2626", "#0d9488"];
+  var PASS_KEY = "variforma-studio-v2-passcolor" + SUF;
+  var PASSC = { on: true };
+  (function () { var o = lsGetJ(PASS_KEY, null); if (o && o.on === false) PASSC.on = false; })();
+  var passCache = (typeof WeakMap === "function") ? new WeakMap() : null;
+  function isRapidB(b) { return b.g === 0 || b.kind === "g30" || b.kind === "g28"; }
+  function passInfo(s) {
+    if (!s || !s.blocks) return null;
+    if (passCache) { var c0 = passCache.get(s); if (c0 && c0.blocks === s.blocks && c0.len === s.blocks.length) return c0; }
+    var map = new Map(), list = [], seq = 0, inFeed = false, lastFeedTool = null, pend = null, curTool = null;
+    s.blocks.forEach(function (b) {
+      var txt = String((b.comment || "") + " " + (b.kind !== "move" ? (b.text || "") : ""));
+      var m = txt.match(/PASADA\s+(\d+)/i);
+      if (m && b.kind !== "move") pend = parseInt(m[1], 10);
+      if (b.kind === "tool" && b.tool) { curTool = b.tool; }
+      var hasPts = b.points && b.points.length >= 2;
+      if (b.kind === "move" && !isRapidB(b) && hasPts) {
+        var tl = b.tool || curTool || lastFeedTool;
+        if (inFeed && lastFeedTool && tl && tl !== lastFeedTool) inFeed = false;
+        if (!inFeed) {
+          seq++;
+          var n = pend != null ? pend : seq; pend = null;
+          list.push({ seq: seq, n: n, tool: tl || "", blocks: 0 });
+          inFeed = true;
+        }
+        lastFeedTool = tl || lastFeedTool;
+        list[list.length - 1].blocks++;
+        map.set(b, list[list.length - 1]);
+      } else if (isRapidB(b) || b.kind === "tool") {
+        inFeed = false;
+      }
+    });
+    var info = { map: map, list: list, blocks: s.blocks, len: s.blocks.length };
+    if (passCache) passCache.set(s, info);
+    return info;
+  }
+  function passPalette() { return CAD.on ? PASS_CAD : PASS_DARK; }
+  function passColorOf(s, b) {
+    if (!PASSC.on || !b) return null;
+    try { if (isSprayBlock(b)) return null; } catch (e) {}
+    if (isRapidB(b)) return null;
+    var info = passInfo(s); if (!info) return null;
+    var p = info.map.get(b); if (!p) return null;
+    var pal = passPalette();
+    return pal[(p.seq - 1) % pal.length];
+  }
+  window.__v2PassColor = function (s, b) { return passColorOf(s, b); };
+
+  var passLegend = h('<div class="v2-passlegend" id="v2PassLegend" hidden aria-label="Colores por pasada"></div>');
+  stage.appendChild(passLegend);
+  function headSims() {
+    var out = [];
+    if (DUALV && typeof simOf === "function") { for (var hh = 0; hh < 2; hh++) { try { var s = simOf(hh); if (s && s.blocks) out.push([hh, s]); } catch (e) {} } }
+    if (!out.length && typeof sim !== "undefined" && sim && sim.blocks) out.push([null, sim]);
+    return out;
+  }
+  function updatePassLegend() {
+    if (!PASSC.on) { passLegend.hidden = true; return; }
+    var hs = headSims(), rows = [], pal = passPalette();
+    hs.forEach(function (pair) {
+      var info = passInfo(pair[1]); if (!info) return;
+      info.list.forEach(function (p) {
+        rows.push('<span class="v2-pl-row"><i style="background:' + pal[(p.seq - 1) % pal.length] + '"></i>' +
+          (pair[0] != null && hs.length > 1 ? "C" + (pair[0] + 1) + " " : "") + "P" + p.n + (p.tool ? " " + String(p.tool).replace(/[<>&]/g, "") : "") + "</span>");
+      });
+    });
+    if (!rows.length) { passLegend.hidden = true; return; }
+    passLegend.innerHTML = '<b>Pasadas</b>' + rows.join("");
+    passLegend.hidden = false;
+  }
+  function setPassColor(on) {
+    PASSC.on = !!on; lsSetJ(PASS_KEY, { on: PASSC.on });
+    var b = document.getElementById("v2PassBar");
+    if (b) { b.classList.toggle("on", PASSC.on); b.setAttribute("aria-pressed", PASSC.on ? "true" : "false"); }
+    draw();
+  }
+
+  /* ---------- Acomodo sin encimes de barras y leyendas ---------- */
+  function isMob() { return document.documentElement.classList.contains("layout-mobile"); }
+  function visEl(e) { if (!e || e.hidden) return false; var cs = getComputedStyle(e); if (cs.display === "none" || cs.visibility === "hidden") return false; var r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }
+  function placeBar() {
+    var tools = document.querySelector(".tools"); if (!tools || !bar) return;
+    // AVB16: en todos los tamaños los botones v2 van dentro de .tools (misma fila flexible, sin encimarse)
+    if (bar.parentElement !== tools) tools.appendChild(bar);
+    bar.classList.add("v2-in-tools");
+  }
+  function layoutV2() {
+    try {
+      placeBar();
+      var tools = document.querySelector(".tools"); if (!tools) return;
+      var sr = stage.getBoundingClientRect();
+      var hs = document.getElementById("headStrip");
+      if (!isMob()) {
+        var leftMin = sr.left + 8;
+        var ro = document.getElementById("readoutBox");
+        if (visEl(ro)) leftMin = Math.max(leftMin, ro.getBoundingClientRect().right + 10);
+        tools.style.maxWidth = Math.max(160, Math.floor(sr.right - 8 - leftMin)) + "px";
+        if (hs) {
+          if (visEl(hs)) {
+            var top = tools.getBoundingClientRect().bottom - sr.top + 6;
+            if (visEl(ro)) top = Math.max(top, Math.min(ro.getBoundingClientRect().bottom - sr.top + 6, top));
+            hs.style.top = Math.round(top) + "px";
+          } else hs.style.top = "";
+        }
+      } else {
+        tools.style.maxWidth = "";
+        if (hs) hs.style.top = "";
+      }
+      clampPanels();
+      placePassLegend();
+    } catch (e) { console.warn("v2 layout", e); }
+  }
+  function clampPanels() {
+    var tools = document.querySelector(".tools");
+    var sr = stage.getBoundingClientRect();
+    var bottomEdge = visEl(tools) ? tools.getBoundingClientRect().bottom : sr.top;
+    var hs = document.getElementById("headStrip");
+    if (!isMob() && visEl(hs)) bottomEdge = Math.max(bottomEdge, hs.getBoundingClientRect().bottom);
+    ["planoPanel", "genPanel"].forEach(function (id) {
+      var pn = document.getElementById(id); if (!pn) return;
+      if (!visEl(pn)) { pn.style.maxHeight = ""; pn.style.top = ""; return; }
+      var cs = getComputedStyle(pn);
+      var bottomOff = parseFloat(cs.bottom) || 0;
+      var topMin = bottomEdge + 6;
+      var avail = Math.floor(sr.bottom - bottomOff - topMin);
+      pn.style.top = "auto";
+      pn.style.maxHeight = Math.max(90, avail) + "px";
+    });
+  }
+  function rectsHit(a, b, pad) { pad = pad || 0; return !(a.right + pad <= b.left || b.right + pad <= a.left || a.bottom + pad <= b.top || b.bottom + pad <= a.top); }
+  function placePassLegend() {
+    if (passLegend.hidden) return;
+    var sr = stage.getBoundingClientRect();
+    var obs = [];
+    [".tools", "#v2Bar", "#readoutBox", "#headStrip", "#plotLegend", "#planoPanel", "#genPanel", "#roStrip", "#selDock", "#pickInfo", "#cursorInfo", ".plano-chip", "#dropHint", "#precExit", "#plotHold"].forEach(function (sel) {
+      var e = document.querySelector(sel); if (!e || !visEl(e)) return;
+      if (sel === "#v2Bar" && e.parentElement && e.parentElement.classList.contains("tools")) return;
+      obs.push(e.getBoundingClientRect());
+    });
+    passLegend.style.maxHeight = "";
+    var W = passLegend.offsetWidth, H = passLegend.offsetHeight;
+    var maxH = Math.max(40, sr.height - 12);
+    function scan(w, h) {
+      var best = null, bestScore = Infinity;
+      var x0 = sr.left + 6, x1 = sr.right - 6 - w, y0 = sr.top + 6, y1 = sr.bottom - 6 - h;
+      if (x1 < x0 || y1 < y0) return null;
+      var step = 6;
+      for (var y = y0; y <= y1 + 0.1; y += step) for (var x = x0; x <= x1 + 0.1; x += step) {
+        var rc = { left: x, right: x + w, top: y, bottom: y + h };
+        if (obs.some(function (o) { return rectsHit(rc, o, 3); })) continue;
+        // preferir izquierda-abajo, luego izquierda-arriba, luego derecha
+        var score = (x - x0) * 0.6 + (y1 - y) * 1.0;
+        if (score < bestScore) { bestScore = score; best = [x, y]; }
+      }
+      // revisar también los bordes exactos
+      [[x0, y1], [x0, y0], [x1, y1], [x1, y0]].forEach(function (c) {
+        var rc = { left: c[0], right: c[0] + w, top: c[1], bottom: c[1] + h };
+        if (!obs.some(function (o) { return rectsHit(rc, o, 3); })) {
+          var score = (c[0] - x0) * 0.6 + (y1 - c[1]) * 1.0;
+          if (score < bestScore) { bestScore = score; best = c; }
+        }
+      });
+      return best;
+    }
+    var best = scan(W, H);
+    if (!best && H > 70) { passLegend.style.maxHeight = Math.round(H * 0.6) + "px"; passLegend.style.overflow = "hidden"; H = passLegend.offsetHeight; best = scan(W, H); }
+    if (!best) { passLegend.style.visibility = "hidden"; return; }
+    passLegend.style.visibility = "";
+    passLegend.style.left = Math.round(best[0] - sr.left) + "px";
+    passLegend.style.top = Math.round(best[1] - sr.top) + "px";
+    passLegend.style.right = "auto";
+  }
+  var layoutPending = false;
+  function scheduleLayout() { if (layoutPending) return; layoutPending = true; requestAnimationFrame(function () { layoutPending = false; layoutV2(); }); }
+  try { new ResizeObserver(scheduleLayout).observe(stage); } catch (e) {}
+  try { var tb0 = document.querySelector(".tools"); if (tb0) new ResizeObserver(scheduleLayout).observe(tb0); } catch (e) {}
+  window.addEventListener("resize", scheduleLayout);
+  document.addEventListener("click", function () { setTimeout(scheduleLayout, 30); }, true);
+  if (window.MutationObserver) {
+    try { new MutationObserver(scheduleLayout).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] }); } catch (e) {}
+    ["readoutBox", "headStrip", "planoPanel", "genPanel"].forEach(function (id) { var e = document.getElementById(id); if (e) try { new MutationObserver(scheduleLayout).observe(e, { attributes: true, childList: true, subtree: false }); } catch (x) {} });
+  }
+
   /* ================= Envoltura de dibujo ================= */
   var _draw = draw;
   draw = function () {
     var restore = null;
-    if (CAD.on) {
-      var oc = colorForBlock;
-      colorForBlock = function (b) {
-        if (!b) return CAD_G[1];
-        try { if (isSprayBlock(b)) return "#b45309"; } catch (e) {}
-        if (b.g === 0 || b.kind === "g30" || b.kind === "g28") return CAD_G[0];
-        if (b.g === 2) return CAD_G[2];
-        if (b.g === 3) return CAD_G[3];
-        return CAD_G[1];
-      };
-      restore = function () { colorForBlock = oc; };
-      cadFill();
-    }
+    var oc = colorForBlock;
+    colorForBlock = function (b) {
+      var pc = null;
+      try { pc = passColorOf(typeof sim !== "undefined" ? sim : null, b); } catch (e) {}
+      if (pc) return pc;
+      if (!CAD.on) return oc(b);
+      if (!b) return CAD_G[1];
+      try { if (isSprayBlock(b)) return "#b45309"; } catch (e) {}
+      if (b.g === 0 || b.kind === "g30" || b.kind === "g28") return CAD_G[0];
+      if (b.g === 2) return CAD_G[2];
+      if (b.g === 3) return CAD_G[3];
+      return CAD_G[1];
+    };
+    restore = function () { colorForBlock = oc; };
+    if (CAD.on) cadFill();
     try { _draw.apply(this, arguments); } finally { if (restore) restore(); }
     try { drawDxf(); drawProfile(); cadOverlay(); cadLegend(); } catch (e) { console.warn("v2", e); }
+    try { updatePassLegend(); layoutV2(); } catch (e) { console.warn("v2 pass", e); }
   };
   var _drawGrid = drawGrid;
   drawGrid = function () { if (CAD.on) cadFill(); return _drawGrid.apply(this, arguments); };
@@ -11920,12 +12222,13 @@ return { generateNC: __req('generate').generateNC, defaultGenParams: __req('gene
       var nameBase = "variforma_studio_v2" + (DUALV ? "_2cabezas" : "") + (CAD.on ? "_plano_claro" : "");
       var done = function (blob) {
         if (!blob) { msg("No se pudo crear el PNG."); return; }
-        var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nameBase + ".png";
-        document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
-        msg("Imagen PNG guardada.");
+        saveFileWithPicker(blob, nameBase + ".png", "image/png", ".png", "Imagen PNG");
       };
       if (out.toBlob) out.toBlob(done, "image/png");
-      else { var d = out.toDataURL("image/png"); var a = document.createElement("a"); a.href = d; a.download = nameBase + ".png"; a.click(); }
+      else {
+        var d = out.toDataURL("image/png");
+        fetch(d).then(function (r) { return r.blob(); }).then(done);
+      }
       window.__v2LastPng = { w: out.width, h: out.height, name: nameBase + ".png" };
     } catch (e) { console.warn("png", e); msg("No se pudo guardar el PNG."); }
   }
@@ -11935,6 +12238,7 @@ return { generateNC: __req('generate').generateNC, defaultGenParams: __req('gene
       '<button type="button" class="tbtn" id="v2CadBar" aria-pressed="false" title="Fondo blanco estilo hoja de ingeniería">📄 <span class="lbl-d">Plano claro (CAD)</span><span class="lbl-m">CAD</span></button>' +
       '<button type="button" class="tbtn" id="v2PngBar" title="Descargar la gráfica actual como imagen PNG">🖼 <span class="lbl-d">Guardar imagen PNG</span><span class="lbl-m">PNG</span></button>' +
       '<button type="button" class="tbtn" id="v2GenBar" aria-pressed="false" title="Generar un programa NC desde el perfil">⚙ <span class="lbl-d">Generador NC</span><span class="lbl-m">NC</span></button>' +
+      '<button type="button" class="tbtn" id="v2PassBar" aria-pressed="true" title="Colores diferentes por pasada de corte (P1, P2, P3…). Apagado: colores clásicos por G00/G01/G02/G03">🎨 <span class="lbl-d">Color por pasada</span><span class="lbl-m">P</span></button>' +
       '</div>');
     // En móvil se usan etiquetas cortas
     var st = document.createElement("style");
@@ -11944,6 +12248,8 @@ return { generateNC: __req('generate').generateNC, defaultGenParams: __req('gene
     bar.querySelector("#v2CadBar").addEventListener("click", function () { setCad(!CAD.on); });
     bar.querySelector("#v2PngBar").addEventListener("click", exportPng);
     bar.querySelector("#v2GenBar").addEventListener("click", function () { openGen(!genOpen); });
+    bar.querySelector("#v2PassBar").addEventListener("click", function () { setPassColor(!PASSC.on); });
+    (function () { var b = bar.querySelector("#v2PassBar"); b.classList.toggle("on", PASSC.on); b.setAttribute("aria-pressed", PASSC.on ? "true" : "false"); })();
   }
 
   function buildPlanoExtras() {
@@ -12326,12 +12632,14 @@ return { generateNC: __req('generate').generateNC, defaultGenParams: __req('gene
       return /^\s*0\s*[\r\n]+\s*SECTION\b/i.test(t);
     },
     cad: function () { return CAD.on; }, setCad: setCad,
+    passColor: function () { return PASSC.on; }, setPassColor: setPassColor,
+    passes: function () { return headSims().map(function (p) { var i = passInfo(p[1]); return { head: p[0], list: i ? i.list.map(function (x) { return { n: x.n, tool: x.tool, blocks: x.blocks, color: passPalette()[(x.seq - 1) % passPalette().length] }; }) : [] }; }); },
+    layout: layoutV2, saveFileWithPicker: saveFileWithPicker,
     exportPng: exportPng,
     gen: { open: openGen, profile: function () { return JSON.parse(JSON.stringify(G.profile)); }, setProfile: function (p) { G.profile = p; saveGen(); renderPts(); draw(); },
       run: runGen, load: loadGen, undo: undoLoad, trace: setTracing, params: function () { return JSON.parse(JSON.stringify(params())); }, tracing: function () { return tracing; } }
   };
 })();
-
 </script>
 <script src="pwa.js"></script>
 <script id="vfOpenFix">/* Abrir .NCD en iPhone: quita accept (iOS deja .NCD en gris) y pone el input encima de su botón */
