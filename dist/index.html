@@ -6732,10 +6732,24 @@ if ($("saveCopy")) $("saveCopy").addEventListener("click", () => { if (pendingSa
 if ($("saveCancel")) $("saveCancel").addEventListener("click", closeSaveSheet);
 if ($("saveSheet")) $("saveSheet").addEventListener("click", e => { if (e.target.id === "saveSheet") closeSaveSheet(); });
 
+/* DXF abierto con «Abrir» (o arrastrado): cargarlo como DXF 1:1, no como programa NC */
+function vfIsDxf(name, text) {
+  try { if (window.__vfV2 && window.__vfV2.isDxfText) return window.__vfV2.isDxfText(text, name); } catch (e) {}
+  return /\.dxf$/i.test(String(name || ""));
+}
+function vfLoadDxf(text, name) {
+  let n = -2;
+  try { n = window.__vfV2.loadDxfText(text, name); } catch (e) { n = -2; }
+  if (n > 0) toast("DXF cargado 1:1: " + name + " · " + n + " entidades", 3200);
+  else if (n === 0) toast("Ese DXF no tiene líneas, arcos ni polilíneas que dibujar.", 3600);
+  else if (n === -1) toast("Ese DXF es binario. Guárdelo como DXF ASCII desde su CAD.", 4000);
+  else toast("No se pudo cargar el DXF " + name, 3600);
+}
 function readFile(f) {
   const reader = new FileReader();
   reader.onload = () => {
     const text = String(reader.result);
+    if (vfIsDxf(f.name, text)) { vfLoadDxf(text, f.name); return; }
     const same = PRELOADED && PRELOADED.text && f.name === PRELOADED.filename && text.replace(/\r\n?/g, "\n") === PRELOADED.text.replace(/\r\n?/g, "\n");
     openProgram(text, f.name, same);
     toast("Abierto " + f.name + (DUAL && !splitHeads(text).found ? " en " + HEAD_LABELS[active] : ""));
@@ -6978,7 +6992,15 @@ function dualLoadAssigned(a, b) {
   return r;
 }
 function dualReadTwo(f1, f2) {
-  return Promise.all([readAsText(f1), readAsText(f2)]).then(([a, b]) => dualLoadAssigned({ name: f1.name, text: a }, { name: f2.name, text: b }))
+  return Promise.all([readAsText(f1), readAsText(f2)]).then(([a, b]) => {
+    const d1 = vfIsDxf(f1.name, a), d2 = vfIsDxf(f2.name, b);
+    if (d1 || d2) {
+      if (d1) vfLoadDxf(a, f1.name); if (d2) vfLoadDxf(b, f2.name);
+      if (d1 && d2) return;
+      return d1 ? readFile(f2) : readFile(f1);
+    }
+    return dualLoadAssigned({ name: f1.name, text: a }, { name: f2.name, text: b });
+  })
     .catch(() => toast("No se pudieron leer los dos archivos."));
 }
 function renderAssignInfo() {
@@ -6995,6 +7017,7 @@ function renderAssignInfo() {
 }
 function dualReadInto(h, f) {
   return readAsText(f).then(text => {
+    if (vfIsDxf(f.name, text)) { vfLoadDxf(text, f.name); return; }
     const sp = splitHeads(text);
     if (sp.found) { dualOpen(text, f.name, false); toast("Abierto " + f.name + " (HEAD1 + HEAD2)"); return; }
     dualLoadOne(h, text, f.name, false);
@@ -11664,6 +11687,22 @@ return { generateNC: __req('generate').generateNC, defaultGenParams: __req('gene
         var pts = polyFromVerts(verts, (first(70) & 1) === 1);
         return { e: pts.length ? { kind: "poly", pts: pts } : null, next: j };
       }
+      if (type === "SPLINE") {
+        // puntos de ajuste (11/21) si existen; si no, puntos de control (10/20)
+        var fx = [], fy = [], cx2 = [], cy2 = [], k2 = start + 1, lf = 0;
+        while (k2 < j) {
+          var c2 = rows[k2][0];
+          if (c2 === 11) { lf = 1; fx.push(dn(rows[k2][1])); }
+          else if (c2 === 21 && lf === 1) fy.push(dn(rows[k2][1]));
+          else if (c2 === 10) { lf = 2; cx2.push(dn(rows[k2][1])); }
+          else if (c2 === 20 && lf === 2) cy2.push(dn(rows[k2][1]));
+          k2++;
+        }
+        var sx = fx.length >= 2 ? fx : cx2, sy = fx.length >= 2 ? fy : cy2, sp = [];
+        for (var s2 = 0; s2 < Math.min(sx.length, sy.length); s2++) sp.push({ x: sx[s2], y: sy[s2] });
+        if (sp.length >= 2 && (first(70) & 1) === 1) sp.push({ x: sp[0].x, y: sp[0].y });
+        return { e: sp.length >= 2 ? { kind: "spline", pts: sp } : null, next: j };
+      }
       if (type === "POLYLINE") {
         var vs = [], closed = (first(70) & 1) === 1, q = j;
         while (q < rows.length) {
@@ -12268,7 +12307,23 @@ return { generateNC: __req('generate').generateNC, defaultGenParams: __req('gene
     parseDxf: parseDxf,
     dxf: function () { return { count: dxfEnts.length, state: JSON.parse(JSON.stringify(DX)), bounds: dxfBounds(), ents: JSON.parse(JSON.stringify(dxfEnts)) }; },
     dxfToWorld: dxfToWorld,
-    loadDxfText: function (text, name) { dxfEnts = parseDxf(text); DX.text = text; DX.name = name || "DXF"; saveDxf(); syncDxfUI(); draw(); return dxfEnts.length; },
+    loadDxfText: function (text, name) {
+      text = String(text || "");
+      if (/^AutoCAD Binary DXF/.test(text)) { setDxfStatus("Ese DXF es binario. Guárdelo como DXF ASCII desde su CAD.", "warn"); return -1; }
+      var ents = parseDxf(text);
+      if (!ents.length) { setDxfStatus("Ese DXF no tiene LINE, ARC, CIRCLE, LWPOLYLINE, POLYLINE ni SPLINE.", "warn"); return 0; }
+      dxfEnts = ents; DX.text = text; DX.name = name || "DXF"; DX.show = true;
+      saveDxf(); syncDxfUI(); fitDxf();
+      var b = dxfBounds();
+      setDxfStatus("DXF cargado 1:1: " + ents.length + " entidades · Z " + r3(b.z0) + " a " + r3(b.z1) + " mm.", "ok");
+      return ents.length;
+    },
+    isDxfText: function (text, name) {
+      if (/\.dxf$/i.test(String(name || ""))) return true;
+      var t = String(text || "").replace(/^\uFEFF/, "");
+      if (/^AutoCAD Binary DXF/.test(t)) return true;
+      return /^\s*0\s*[\r\n]+\s*SECTION\b/i.test(t);
+    },
     cad: function () { return CAD.on; }, setCad: setCad,
     exportPng: exportPng,
     gen: { open: openGen, profile: function () { return JSON.parse(JSON.stringify(G.profile)); }, setProfile: function (p) { G.profile = p; saveGen(); renderPts(); draw(); },
