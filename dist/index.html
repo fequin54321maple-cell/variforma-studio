@@ -1531,6 +1531,7 @@ Storage.prototype.removeItem=function(k){return r.call(this,this===window.localS
 
 
 
+
 /* ---------- Variforma Studio v2: DXF 1:1, Plano claro (CAD), PNG, Generador NC ---------- */
 .v2-badge { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 800;
   letter-spacing: .3px; background: #7c3aed; color: #fff; vertical-align: middle; line-height: 1.5; }
@@ -1561,6 +1562,52 @@ html.layout-mobile .gen-panel { left: 6px !important; right: 6px; width: auto; b
 canvas#view.v2-trace { cursor: crosshair !important; }
 #stage.v2-tracing > *:not(#view):not(.v2-bar) { pointer-events: none !important; }
 #stage.v2-tracing .v2-bar { pointer-events: auto !important; }
+/*PLANO-F2-CSS-END*/
+/* AVB16: barra v2 dentro de .tools en escritorio (sin encimarse), leyenda de pasadas */
+html .tools > .v2-bar.v2-in-tools { position: static; display: contents; }
+html .tools { z-index: 6; }
+.v2-passlegend { position: absolute; left: 8px; top: 120px; z-index: 4; pointer-events: none; display: flex; flex-direction: column; gap: 1px;
+  padding: 4px 7px; border-radius: 6px; background: var(--hud-bg, rgba(20,25,34,.88)); border: 1px solid var(--line); font-size: 11px; color: var(--text); line-height: 1.35; max-width: 46%; }
+.v2-passlegend[hidden] { display: none; }
+.v2-passlegend b { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.v2-passlegend .v2-pl-row { display: flex; align-items: center; gap: 5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.v2-passlegend .v2-pl-row i { display: inline-block; width: 16px; height: 3px; border-radius: 2px; flex: none; }
+html.v2-cad .v2-passlegend { background: rgba(255,255,255,.92); border-color: #cbd5e1; color: #111827; }
+html.v2-cad .v2-passlegend b { color: #4b5563; }
+html.layout-mobile .v2-passlegend { font-size: 10px; padding: 3px 5px; }
+html.layout-mobile .tools > .v2-bar.v2-in-tools > .tbtn { flex: none; }
+/* Mandril opcional (calibrar Z) */
+.v2-mand .v2-mand-sub { margin: 6px 0 2px; font-size: 12px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.v2-mand-ind { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #b45309; color: #fff; vertical-align: middle; }
+.v2-mand-ind[hidden] { display: none; }
+.v2-mand .btn:disabled, .v2-mand input:disabled { opacity: .45; }
+
+/* ---------- Acomodo fácil DXF y Mandril ---------- */
+.v2-align-card { border-left: 3px solid var(--primary, #38bdf8); }
+.v2-align-alert { margin: 4px 0 6px; padding: 7px 9px; border-radius: 8px; background: rgba(245,158,11,.16); border: 1px solid rgba(245,158,11,.55); color: #fde68a; font-size: 12px; line-height: 1.35; display: flex; flex-direction: column; gap: 6px; }
+.v2-align-alert[hidden] { display: none; }
+html.v2-cad .v2-align-alert { background: #fef3c7; border-color: #d97706; color: #78350f; }
+.v2-align-big { width: 100%; padding: 8px 10px !important; font-size: 13px !important; font-weight: 700; }
+.v2-guide { margin-top: 6px; border: 1px solid var(--line); border-radius: 7px; padding: 4px 8px; background: rgba(255,255,255,.03); font-size: 11.5px; line-height: 1.4; }
+html.v2-cad .v2-guide { background: #f8fafc; color: #1e293b; }
+.v2-guide summary { cursor: pointer; font-weight: 600; color: var(--primary, #60a5fa); user-select: none; padding: 2px 0; }
+.v2-guide ul { margin: 5px 0 2px; padding-left: 16px; }
+.v2-guide li { margin-bottom: 3px; }
+.v2-nudge-row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.v2-nudge-row .btn { padding: 3px 6px; font-size: 11.5px; min-width: 30px; }
+.v2-hud-align { position: absolute; left: 8px; right: 8px; bottom: 38px; z-index: 12; display: flex; flex-direction: column; gap: 5px;
+  padding: 8px 10px; border-radius: 10px; background: rgba(15,23,42,.95); border: 1.5px solid #38bdf8; color: #f1f5f9;
+  box-shadow: 0 8px 24px rgba(0,0,0,.45); font-size: 12px; max-width: 440px; margin: 0 auto; }
+.v2-hud-align[hidden] { display: none; }
+.v2-hud-align .v2-hud-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.v2-hud-align .v2-hud-title { font-weight: 700; color: #7dd3fc; }
+.v2-hud-align .v2-hud-read { font-variant-numeric: tabular-nums; font-size: 11.5px; color: #cbd5e1; }
+.v2-hud-align .v2-hud-btns { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.v2-hud-align .btn { padding: 4px 8px; font-size: 12px; min-height: 30px; }
+.v2-hud-align .btn.v2-done { background: #10b981; color: #052e16; border-color: #34d399; font-weight: 700; }
+canvas#view.v2-dragging-geo { cursor: grab !important; touch-action: none !important; }
+canvas#view.v2-dragging-geo:active { cursor: grabbing !important; }
+canvas#view.v2-twotap { cursor: crosshair !important; }
 /*PLANO-F2-CSS-END*/
 /* AVB16: barra v2 dentro de .tools en escritorio (sin encimarse), leyenda de pasadas */
 html .tools > .v2-bar.v2-in-tools { position: static; display: contents; }
@@ -11757,6 +11804,7 @@ return { generateNC: __req('generate').generateNC, defaultGenParams: __req('gene
 
 
 
+
 /* ---------- Variforma Studio v2: DXF 1:1 · Plano claro (CAD) · PNG · Generador NC ----------
    Todo local en este navegador. Se monta encima de la interfaz del simulador sin cambiar su disposición. */
 (function () {
@@ -11890,7 +11938,7 @@ return { generateNC: __req('generate').generateNC, defaultGenParams: __req('gene
     }
     return ents;
   }
-  function defDxf() { return { name: "", swap: false, flipZ: false, flipX: false, xIsDia: true, dz: 0, dx: 0, opacity: 0.95, show: true, text: "" }; }
+  function defDxf() { return { name: "", swap: false, flipZ: false, flipX: false, xIsDia: true, dz: 0, dx: 0, scZ: 1, scR: 1, shR: 0, opacity: 0.95, show: true, text: "" }; }
   var DX = defDxf(), dxfEnts = [];
   (function () { var o = lsGetJ("variforma-studio-v2-dxf" + SUF, null); if (o) { for (var k in o) if (k in DX) DX[k] = o[k]; } })();
   if (DX.text) { try { dxfEnts = parseDxf(DX.text); } catch (e) { dxfEnts = []; } }
@@ -11898,9 +11946,9 @@ return { generateNC: __req('generate').generateNC, defaultGenParams: __req('gene
   // DXF (x, y) -> mundo del simulador [Z, radio]. 1 unidad DXF = 1 mm.
   function dxfToWorld(p) {
     var zRaw = DX.swap ? p.y : p.x, xRaw = DX.swap ? p.x : p.y;
-    var z = (DX.flipZ ? -zRaw : zRaw) + (DX.dz || 0);
+    var z = (DX.flipZ ? -zRaw : zRaw) * (DX.scZ || 1) + (DX.dz || 0);
     var across = DX.flipX ? -xRaw : xRaw;
-    var rBase = DX.xIsDia ? across / 2 : across;
+    var rBase = (DX.xIsDia ? across / 2 : across) * (DX.scR || 1) + (DX.shR || 0);
     return [z, rBase + (DX.dx || 0) / 2];
   }
   function dxfBounds() {
@@ -13127,7 +13175,7 @@ var VFSTEP = (function(exports) {
 
   /* ================= Mandril (opcional · calibrar Z) ================= */
   var MD_KEY = "variforma-studio-v2-mandrel" + SUF, MD_GEO_KEY = "variforma-studio-v2-mandrel-geo" + SUF;
-  function defMand() { return { show: false, name: "", kind: "", swap: false, flipZ: false, flipX: false, xIsDia: true, dz: 0, dxd: 0, opacity: 0.85,
+  function defMand() { return { show: false, name: "", kind: "", swap: false, flipZ: false, flipX: false, xIsDia: true, dz: 0, dxd: 0, scZ: 1, scR: 1, shR: 0, opacity: 0.85,
     zBase: 0, len: 150, dBase: 200, dNose: 120, useQuick: true }; }
   var MD = defMand(), mdPolys = [];
   (function () {
@@ -13148,9 +13196,9 @@ var VFSTEP = (function(exports) {
   // archivo de mandril: coordenadas propias (x, y) -> [Z, radio] mm. DXF: igual que el DXF de la pieza (transversal en diámetro). STP: x = Z, y = Ø = 2R.
   function mandFileToWorld(p) {
     var zRaw = MD.swap ? p.y : p.x, xRaw = MD.swap ? p.x : p.y;
-    var z = (MD.flipZ ? -zRaw : zRaw) + (MD.dz || 0);
+    var z = (MD.flipZ ? -zRaw : zRaw) * (MD.scZ || 1) + (MD.dz || 0);
     var across = MD.flipX ? -xRaw : xRaw;
-    var rBase = (MD.xIsDia === false) ? across : across / 2;
+    var rBase = ((MD.xIsDia === false) ? across : across / 2) * (MD.scR || 1) + (MD.shR || 0);
     return [z, rBase + (MD.dxd || 0) / 2];
   }
   function mandMode() { return hasMandFile() ? "file" : (MD.useQuick ? "quick" : "none"); }
@@ -13264,15 +13312,16 @@ var VFSTEP = (function(exports) {
       kind = "dxf";
     }
     mdPolys = polys; MD.name = name || (kind === "step" ? "mandril.stp" : "mandril.dxf"); MD.kind = kind;
-    MD.swap = false; MD.flipZ = false; MD.flipX = false; MD.xIsDia = true; MD.dz = 0; MD.dxd = 0; MD.show = true;
+    MD.swap = false; MD.flipZ = false; MD.flipX = false; MD.xIsDia = true; MD.dz = 0; MD.dxd = 0; MD.scZ = 1; MD.scR = 1; MD.shR = 0; MD.show = true;
     var kept = saveMandGeo(); saveMand(); syncMandUI(); fitMandrel();
     var b = mandBounds();
     setMandStatus("Mandril cargado 1:1: " + polys.length + (kind === "step" ? " sección" : " entidades") + " · Z " + r3(b.z0) + " a " + r3(b.z1) + " mm · Ø máx " + r3(2 * Math.max(Math.abs(b.r0), Math.abs(b.r1))) + " mm." + (kept ? "" : " (No cupo en el almacenamiento: se conserva solo en esta sesión.)"), "ok");
-    if (typeof notifyAlignIssues === "function") notifyAlignIssues();
+    if (typeof updateV2DimsUI === "function") updateV2DimsUI();
+      if (typeof notifyAlignIssues === "function") notifyAlignIssues();
     return polys.length;
   }
   function clearMandrel() {
-    mdPolys = []; MD.name = ""; MD.kind = ""; MD.swap = false; MD.flipZ = false; MD.flipX = false; MD.xIsDia = true; MD.dz = 0; MD.dxd = 0;
+    mdPolys = []; MD.name = ""; MD.kind = ""; MD.swap = false; MD.flipZ = false; MD.flipX = false; MD.xIsDia = true; MD.dz = 0; MD.dxd = 0; MD.scZ = 1; MD.scR = 1; MD.shR = 0;
     saveMandGeo(); saveMand(); syncMandUI(); setMandStatus("Archivo de mandril quitado." + (MD.useQuick ? " Se usa el mandril rápido." : ""), ""); draw();
   }
   function mandZeroBase() {
@@ -14249,11 +14298,16 @@ var VFSTEP = (function(exports) {
       if (hasMandFile() && (alignMode.target !== "dxf" || ALIGN_LINK)) parts.push("Mandril ΔZ " + r3(MD.dz || 0) + " ΔX " + r3(MD.dxd || 0));
       if (dxfEnts.length && (alignMode.target !== "mand" || ALIGN_LINK)) parts.push("DXF ΔZ " + r3(DX.dz || 0) + " ΔX " + r3(DX.dx || 0));
       rEl.textContent = parts.join(" · ");
-    } else if (alignMode.kind === "twotap") {
+    } else if (alignMode.kind === "twotap" || alignMode.kind === "measure") {
       tEl.textContent = alignMode.step === 1
         ? "📍 Paso 1/2: Toca un punto de referencia en el dibujo"
         : "📍 Paso 2/2: Ahora toca dónde debe quedar en la trayectoria";
       rEl.textContent = alignMode.p1 ? ("Punto 1: Z " + r3(alignMode.p1[0]) + " · Ø " + r3(2 * alignMode.p1[1])) : activeTargetLabel(alignMode.target);
+    } else if (alignMode.kind === "measure") {
+      tEl.textContent = alignMode.step === 1
+        ? "📏 Medir 1/2: Toca el primer extremo de la cota en la pieza"
+        : "📏 Medir 2/2: Toca el segundo extremo de la cota en la pieza";
+      rEl.textContent = alignMode.p1 ? ("P1: Z " + r3(alignMode.p1[0]) + " · Ø " + r3(2 * alignMode.p1[1])) : "";
     }
   }
 
@@ -14270,9 +14324,10 @@ var VFSTEP = (function(exports) {
     alignMode = null;
     canvas.classList.remove("v2-dragging-geo", "v2-twotap");
     if (alignHud) alignHud.hidden = true;
-    var bD = document.getElementById("v2AlignDrag"), bT = document.getElementById("v2AlignTwoTap");
+    var bD = document.getElementById("v2AlignDrag"), bT = document.getElementById("v2AlignTwoTap"), bM = document.getElementById("v2DimTwoBtn");
     if (bD) { bD.classList.remove("on"); bD.setAttribute("aria-pressed", "false"); }
     if (bT) { bT.classList.remove("on"); bT.setAttribute("aria-pressed", "false"); }
+    if (bM) { bM.classList.remove("on"); bM.setAttribute("aria-pressed", "false"); }
     draw();
   }
 
@@ -14372,7 +14427,7 @@ var VFSTEP = (function(exports) {
         var dr = alignMode.lockX ? 0 : (curW[1] - dragState.prevW[1]);
         dragState.prevW = curW;
         nudgeLayers(alignMode.target, dz, 2 * dr);
-      } else if (alignMode.kind === "twotap" && tapDown && tapDown.id === ev.pointerId) {
+      } else if ((alignMode.kind === "twotap" || alignMode.kind === "measure") && tapDown && tapDown.id === ev.pointerId) {
         tapDown.moved = Math.max(tapDown.moved, Math.hypot(ev.clientX - tapDown.x, ev.clientY - tapDown.y));
       }
     }, true);
@@ -14393,7 +14448,13 @@ var VFSTEP = (function(exports) {
         var xy = rel(ev), w = s2w(xy[0], xy[1]);
         if (alignMode.step === 1) {
           alignMode.p1 = w; alignMode.step = 2;
+          if (alignMode.kind === "measure") { v2DimTwoPts = [w]; updateV2DimsUI(); }
           updateAlignHud(); draw();
+        } else if (alignMode.kind === "measure") {
+          v2DimTwoPts = [alignMode.p1, w];
+          stopAlignMode();
+          updateV2DimsUI();
+          msg("2 puntos marcados. Escribe la medida real del plano y toca Aplicar medidas.");
         } else {
           var dz = w[0] - alignMode.p1[0];
           var dxDia = alignMode.includeX ? 2 * (w[1] - alignMode.p1[1]) : 0;
@@ -14410,6 +14471,131 @@ var VFSTEP = (function(exports) {
     cv.addEventListener("click", function (ev) { if (!alignMode) return; ev.stopPropagation(); ev.stopImmediatePropagation(); }, true);
   })();
 
+  var v2DimTwoPts = [];
+  function v2ParseMm(s) { var v = parseFloat(String(s || "").trim().replace(",", ".")); return (isFinite(v) && v > 0) ? v : null; }
+  function v2CurDims(role) {
+    var b = role === "mand" ? mandBounds() : dxfBounds();
+    if (!b) return null;
+    // Also compute diaMin ignoring r <= 0.05
+    var rMin = Infinity, rMax = 0;
+    if (role === "mand") {
+      mandWorldPolys().forEach(function (pl) { pl.pts.forEach(function (w) { var ar = Math.abs(w[1]); if (ar > 0.05 && ar < rMin) rMin = ar; if (ar > rMax) rMax = ar; }); });
+    } else {
+      dxfEnts.forEach(function (e) { e.pts.forEach(function (p) { var w = dxfToWorld(p); var ar = Math.abs(w[1]); if (ar > 0.05 && ar < rMin) rMin = ar; if (ar > rMax) rMax = ar; }); });
+    }
+    if (!isFinite(rMin)) rMin = 0;
+    return { z0: b.z0, z1: b.z1, len: Math.max(0, b.z1 - b.z0), diaMin: 2 * rMin, diaMax: 2 * rMax };
+  }
+  function v2DimRole() { var el = document.getElementById("v2DimPiece"); return (el && el.value === "mand") ? "mand" : "dxf"; }
+  function startMeasureMode() {
+    if (alignMode && alignMode.kind === "measure") { stopAlignMode(); return; }
+    stopAlignMode();
+    alignMode = { kind: "measure", target: v2DimRole(), step: 1, p1: null };
+    canvas.classList.add("v2-twotap");
+    var bM = document.getElementById("v2DimTwoBtn");
+    if (bM) { bM.classList.add("on"); bM.setAttribute("aria-pressed", "true"); }
+    var hud = ensureAlignHud();
+    hud.querySelector("#v2HudBtns").innerHTML = '<button type="button" class="btn" id="v2HudCancelM">Cancelar</button>';
+    hud.querySelector("#v2HudCancelM").addEventListener("click", stopAlignMode);
+    hud.hidden = false;
+    collapsePlanoForTouch();
+    updateAlignHud();
+  }
+  function updateV2DimsUI() {
+    var rd = document.getElementById("v2DimRead"); if (!rd) return;
+    var role = v2DimRole();
+    var cur = v2CurDims(role);
+    var st = role === "mand" ? MD : DX;
+    if (!cur) {
+      rd.textContent = "Actual (" + (role === "mand" ? "Mandril" : "DXF / Casting") + "): sin archivo cargado";
+    } else {
+      rd.textContent = "Actual (" + (role === "mand" ? "Mandril" : "DXF / Casting") + "): L = " + cur.len.toFixed(2) + " mm · Ø máx = " + cur.diaMax.toFixed(2) + " mm · Ø mín = " + cur.diaMin.toFixed(2) + " mm";
+    }
+    var tL = v2ParseMm((document.getElementById("v2DimL") || {}).value);
+    var tMax = v2ParseMm((document.getElementById("v2DimDMax") || {}).value);
+    var tMin = v2ParseMm((document.getElementById("v2DimDMin") || {}).value);
+    var wEl = document.getElementById("v2DimWarn");
+    var issues = [];
+    if (cur) {
+      if (tL && cur.len > 0.05 && Math.abs(cur.len - tL) > Math.max(0.5, tL * 0.01)) issues.push("Largo Z: " + cur.len.toFixed(1) + " vs " + tL.toFixed(1) + " mm");
+      if (tMax && cur.diaMax > 0.1 && Math.abs(cur.diaMax - tMax) > Math.max(0.5, tMax * 0.01)) issues.push("Ø máx: " + cur.diaMax.toFixed(1) + " vs " + tMax.toFixed(1) + " mm");
+      if (tMin && cur.diaMin > 0.1 && Math.abs(cur.diaMin - tMin) > Math.max(0.5, tMin * 0.01)) issues.push("2.º Ø: " + cur.diaMin.toFixed(1) + " vs " + tMin.toFixed(1) + " mm");
+    }
+    if (wEl) { wEl.hidden = !issues.length; if (issues.length) wEl.textContent = "⚠ No coincide con el plano — " + issues.join(" · "); }
+    var btn2 = document.getElementById("v2DimTwoBtn");
+    if (btn2) btn2.textContent = "📏 Medir 2 puntos " + (v2DimTwoPts.length === 2 ? "✓" : v2DimTwoPts.length + "/2");
+    var mm2 = document.getElementById("v2DimTwoMm");
+    if (mm2) mm2.hidden = v2DimTwoPts.length !== 2;
+    var r2El = document.getElementById("v2DimTwoRead");
+    if (r2El) {
+      if (v2DimTwoPts.length === 2) {
+        r2El.hidden = false;
+        r2El.textContent = "Medido: ΔZ = " + Math.abs(v2DimTwoPts[1][0] - v2DimTwoPts[0][0]).toFixed(2) + " mm · ΔØ = " + (2 * Math.abs(v2DimTwoPts[1][1] - v2DimTwoPts[0][1])).toFixed(2) + " mm";
+      } else r2El.hidden = true;
+    }
+    var rst = document.getElementById("v2DimReset");
+    var isId = Math.abs((st.scZ || 1) - 1) < 1e-6 && Math.abs((st.scR || 1) - 1) < 1e-6 && Math.abs(st.shR || 0) < 1e-6;
+    if (rst) rst.disabled = isId;
+  }
+  function applyV2RealDims() {
+    var role = v2DimRole();
+    var cur = v2CurDims(role);
+    var sEl = document.getElementById("v2DimStatus");
+    if (!cur) { if (sEl) { sEl.textContent = "Carga primero un DXF o mandril."; sEl.className = "plano-status warn"; } return; }
+    var mulZ = 1, mulR = 1, addR = 0, changed = false;
+    var tTwo = v2ParseMm((document.getElementById("v2DimTwoMm") || {}).value);
+    var ax = (document.getElementById("v2DimAxis") || {}).value || "z";
+    if (v2DimTwoPts.length === 2 && tTwo) {
+      var dz = Math.abs(v2DimTwoPts[1][0] - v2DimTwoPts[0][0]);
+      var dr = Math.abs(v2DimTwoPts[1][1] - v2DimTwoPts[0][1]);
+      var dDia = 2 * dr, diag = Math.hypot(dz, dr);
+      if (ax === "z" && dz > 0.05) { mulZ = tTwo / dz; changed = true; }
+      else if (ax === "dia" && dDia > 0.05) { mulR = tTwo / dDia; changed = true; }
+      else if (ax === "both" && diag > 0.05) { mulZ = tTwo / diag; mulR = mulZ; changed = true; }
+    }
+    var tL = v2ParseMm((document.getElementById("v2DimL") || {}).value);
+    var tMax = v2ParseMm((document.getElementById("v2DimDMax") || {}).value);
+    var tMin = v2ParseMm((document.getElementById("v2DimDMin") || {}).value);
+    if (tL && cur.len > 0.05) { mulZ = tL / cur.len; changed = true; }
+    if (tMax && tMin && tMax > tMin && (cur.diaMax - cur.diaMin) > 0.1) {
+      mulR = (tMax - tMin) / (cur.diaMax - cur.diaMin);
+      addR = (tMin - cur.diaMin * mulR) / 2;
+      changed = true;
+    } else if (tMax && cur.diaMax > 0.1) { mulR = tMax / cur.diaMax; changed = true; }
+    else if (tMin && cur.diaMin > 0.1) { mulR = tMin / cur.diaMin; changed = true; }
+    if (!changed) { if (sEl) { sEl.textContent = "Escribe al menos una medida real (Largo Z, Ø máx o 2 puntos)."; sEl.className = "plano-status warn"; } return; }
+    var st = role === "mand" ? MD : DX;
+    // Preserve Z min anchor by adjusting dz
+    var oldZ0 = cur.z0;
+    st.scZ = (st.scZ || 1) * mulZ;
+    st.scR = (st.scR || 1) * mulR;
+    st.shR = (st.shR || 0) * mulR + addR;
+    var after = v2CurDims(role);
+    if (after) st.dz = r3((st.dz || 0) + (oldZ0 - after.z0));
+    if (role === "mand") { saveMand(); syncMandUI(); } else { saveDxf(); syncDxfUI(); }
+    v2DimTwoPts = [];
+    var mm2 = document.getElementById("v2DimTwoMm"); if (mm2) mm2.value = "";
+    draw(); updateV2DimsUI();
+    var parts = [];
+    if (Math.abs(st.scZ - 1) > 1e-4) parts.push("Escala Z ×" + st.scZ.toFixed(4));
+    if (Math.abs(st.scR - 1) > 1e-4) parts.push("Escala Ø ×" + st.scR.toFixed(4));
+    if (Math.abs(st.shR) > 0.01) parts.push("Despl. Ø " + (st.shR >= 0 ? "+" : "") + (2 * st.shR).toFixed(2) + " mm");
+    var ratioDiff = Math.abs(st.scZ / Math.max(st.scR, 1e-6) - 1);
+    var txt = "Aplicado: " + (parts.join(" · ") || "sin cambios") + (ratioDiff > 0.01 ? " · ⚠ Escala Z y Ø difieren " + (ratioDiff * 100).toFixed(1) + "%" : "");
+    if (sEl) { sEl.textContent = txt; sEl.className = "plano-status ok"; }
+    msg(txt);
+  }
+  function resetV2RealDims() {
+    var role = v2DimRole();
+    var st = role === "mand" ? MD : DX;
+    st.scZ = 1; st.scR = 1; st.shR = 0;
+    if (role === "mand") { saveMand(); syncMandUI(); } else { saveDxf(); syncDxfUI(); }
+    v2DimTwoPts = [];
+    draw(); updateV2DimsUI();
+    var sEl = document.getElementById("v2DimStatus");
+    if (sEl) { sEl.textContent = "Medidas restablecidas al archivo original."; sEl.className = "plano-status"; }
+  }
+
   function buildAlignCard() {
     var body = document.querySelector("#planoPanel .plano-body");
     if (!body) return;
@@ -14421,6 +14607,26 @@ var VFSTEP = (function(exports) {
       '<button type="button" class="btn" id="v2AlignTwoTap" aria-pressed="false">📍 Tocar pieza → trayectoria</button></div>' +
       '<div class="plano-row"><label class="chk"><input type="checkbox" id="v2AlignLink"> 🔗 Mover mandril y casting juntos</label></div>' +
       '<div class="plano-status" id="v2AlignStatus"></div>' +
+      '<div class="v2-realdims" id="v2RealDimsBox" style="margin-top:8px;padding:8px;border:1px solid rgba(148,163,184,.35);border-radius:8px">' +
+      '<div style="font-size:12px;font-weight:700;margin-bottom:4px">📐 Ajustar con medidas reales <span style="font-weight:400;opacity:.75">(no modifica el NC)</span></div>' +
+      '<div class="plano-row"><label>Pieza <select id="v2DimPiece"><option value="dxf">Casting / DXF</option><option value="mand">Mandril</option></select></label></div>' +
+      '<div class="plano-status" id="v2DimRead">Actual: —</div>' +
+      '<div class="plano-row" style="flex-wrap:wrap;gap:6px">' +
+        '<label>Largo Z <input type="text" inputmode="decimal" id="v2DimL" style="width:70px" placeholder="mm"></label>' +
+        '<label>Ø máx <input type="text" inputmode="decimal" id="v2DimDMax" style="width:70px" placeholder="mm"></label>' +
+        '<label>2.º Ø <input type="text" inputmode="decimal" id="v2DimDMin" style="width:66px" placeholder="opc."></label>' +
+      '</div>' +
+      '<div class="plano-row" style="flex-wrap:wrap;gap:6px;margin-top:4px">' +
+        '<button type="button" class="btn" id="v2DimTwoBtn" aria-pressed="false">📏 Medir 2 puntos 0/2</button>' +
+        '<select id="v2DimAxis"><option value="z">Cota en Z</option><option value="dia">Cota en Ø</option><option value="both">Ambos</option></select>' +
+        '<input type="text" inputmode="decimal" id="v2DimTwoMm" style="width:68px" placeholder="mm reales" hidden>' +
+      '</div>' +
+      '<div class="plano-status" id="v2DimTwoRead" hidden></div>' +
+      '<div class="plano-status warn" id="v2DimWarn" hidden></div>' +
+      '<div class="plano-status" id="v2DimStatus"></div>' +
+      '<div class="plano-row" style="margin-top:4px"><button type="button" class="btn v2-primary" id="v2DimApply">✓ Aplicar medidas</button>' +
+      '<button type="button" class="btn" id="v2DimReset" disabled>↺ Restablecer</button></div>' +
+      '</div>' +
       '<details class="v2-guide"><summary>❓ ¿Dónde va Z0 / X0? (guía rápida)</summary><ul>' +
       '<li><b>X0 (eje):</b> siempre es el <b>centro del mandril (Ø=0)</b>. Si el dibujo quedó abajo de 0, toca <b>↕ Voltear X</b>. Si quedó a media altura, desmarca <b>DXF en diámetro</b>.</li>' +
       '<li><b>Z0:</b> referencia axial del programa (normalmente la <b>cara trasera del mandril</b>; Z crece hacia la izquierda).</li>' +
@@ -14435,7 +14641,12 @@ var VFSTEP = (function(exports) {
     card.querySelector("#v2AlignFixBtn").addEventListener("click", autoAlignAll);
     card.querySelector("#v2AlignDrag").addEventListener("click", function () { startDragMode("both"); });
     card.querySelector("#v2AlignTwoTap").addEventListener("click", function () { startTwoTapAlign("both"); });
-    updateAlignUI();
+    card.querySelector("#v2DimPiece").addEventListener("change", function () { v2DimTwoPts = []; updateV2DimsUI(); });
+    ["v2DimL", "v2DimDMax", "v2DimDMin"].forEach(function (id) { card.querySelector("#" + id).addEventListener("input", updateV2DimsUI); });
+    card.querySelector("#v2DimTwoBtn").addEventListener("click", startMeasureMode);
+    card.querySelector("#v2DimApply").addEventListener("click", applyV2RealDims);
+    card.querySelector("#v2DimReset").addEventListener("click", resetV2RealDims);
+    updateAlignUI(); updateV2DimsUI();
   }
 
   buildBar();
@@ -14455,7 +14666,7 @@ var VFSTEP = (function(exports) {
       if (/^AutoCAD Binary DXF/.test(text)) { setDxfStatus("Ese DXF es binario. Guárdelo como DXF ASCII desde su CAD.", "warn"); return -1; }
       var ents = parseDxf(text);
       if (!ents.length) { setDxfStatus("Ese DXF no tiene LINE, ARC, CIRCLE, LWPOLYLINE, POLYLINE ni SPLINE.", "warn"); return 0; }
-      dxfEnts = ents; DX.text = text; DX.name = name || "DXF"; DX.show = true;
+      dxfEnts = ents; DX.text = text; DX.name = name || "DXF"; DX.scZ = 1; DX.scR = 1; DX.shR = 0; DX.show = true;
       saveDxf(); syncDxfUI(); fitDxf();
       var b = dxfBounds();
       setDxfStatus("DXF cargado 1:1: " + ents.length + " entidades · Z " + r3(b.z0) + " a " + r3(b.z1) + " mm.", "ok");
